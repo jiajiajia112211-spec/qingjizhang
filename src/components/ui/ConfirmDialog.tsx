@@ -45,6 +45,9 @@ export function ConfirmDialog({
   return (
     <div
       aria-hidden={!open}
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={title}
       className={`fixed inset-0 z-[60] flex items-center justify-center p-8 ${
         shown && open ? 'confirm-open' : 'confirm-closed'
       } ${open ? '' : 'pointer-events-none'}`}

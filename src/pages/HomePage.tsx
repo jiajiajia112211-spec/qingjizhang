@@ -1,145 +1,287 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { startOfMonth } from 'date-fns';
-import { ChevronRight, Plus, Wallet } from 'lucide-react';
+import { startOfMonth, getDaysInMonth } from 'date-fns';
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChevronRight,
+  Target,
+  Wallet,
+} from 'lucide-react';
 import { Page } from '../components/layout/Page';
 import { EmptyState } from '../components/ui/EmptyState';
-import { ProgressRing } from '../components/ui/ProgressRing';
+import { ProgressBar } from '../components/ui/ProgressBar';
 import { TransactionList } from '../components/tx/TransactionList';
 import { useStore } from '../store/useStore';
 import { useUIStore } from '../store/useUIStore';
-import { accountBalance, totalBalance } from '../utils/balance';
-import { formatMoney } from '../utils/format';
+import { accountBalances } from '../utils/balance';
+import { formatMoney, formatMoneyShort } from '../utils/format';
 import { budgetColor, budgetStatus } from '../utils/budget';
 import { groupByDay, monthStats, sortTxnsDesc } from '../utils/tx';
 import { CategoryIcon } from '../constants/icons';
+import type { Transaction } from '../types';
 
-/** 首页：本月收支概览、预算进度、账户总览与最近交易 */
+/** 首页快捷记账入口：常见支出分类 + 转账 */
+const QUICK_ACTIONS = [
+  { key: 'food', label: '餐饮', icon: 'food', color: '#FF9500', categoryId: 'food' },
+  { key: 'transport', label: '交通', icon: 'transport', color: '#007AFF', categoryId: 'transport' },
+  { key: 'shopping', label: '购物', icon: 'shopping', color: '#FF2D55', categoryId: 'shopping' },
+  { key: 'fun', label: '娱乐', icon: 'fun', color: '#AF52DE', categoryId: 'fun' },
+  { key: 'transfer', label: '转账', icon: 'transfer', color: '#34C759', categoryId: null },
+] as const;
+
+/** 首页：本月概览、快捷记账、预算、账户与最近交易 */
 export function HomePage() {
   const navigate = useNavigate();
   const openAdd = useUIStore((s) => s.openAdd);
+  const showToast = useUIStore((s) => s.showToast);
   const transactions = useStore((s) => s.transactions);
   const accounts = useStore((s) => s.accounts);
   const budget = useStore((s) => s.budget);
   const currency = useStore((s) => s.settings.currency);
 
   const stats = useMemo(() => monthStats(transactions, startOfMonth(new Date())), [transactions]);
-  const recent = useMemo(() => sortTxnsDesc(transactions).slice(0, 5), [transactions]);
+  const recent = useMemo(() => sortTxnsDesc(transactions).slice(0, 6), [transactions]);
   const recentGroups = useMemo(() => groupByDay(recent), [recent]);
+
+  const balances = useMemo(
+    () => accountBalances(transactions, accounts),
+    [transactions, accounts],
+  );
+  const total = useMemo(
+    () =>
+      Math.round(accounts.reduce((sum, a) => sum + (balances[a.id] ?? 0), 0) * 100) / 100,
+    [accounts, balances],
+  );
 
   const spent = stats.expense;
   const status = budgetStatus(spent, budget.monthlyTotal);
   const ringColor = status === 'none' ? '#007AFF' : budgetColor(status);
   const ratio = budget.monthlyTotal > 0 ? spent / budget.monthlyTotal : 0;
+  const daysLeft = Math.max(getDaysInMonth(new Date()) - new Date().getDate() + 1, 1);
+  const now = new Date();
+
+  const handleDelete = (tx: Transaction) => {
+    const removed = useStore.getState().deleteTransaction(tx.id);
+    if (!removed) return;
+    showToast('已删除 1 笔交易', {
+      action: {
+        label: '撤销',
+        run: () => useStore.getState().restoreTransactions([removed]),
+      },
+    });
+  };
 
   return (
     <Page title="轻记账" large tabPadding>
-      <div className="space-y-3 px-4">
-        {/* 本月收支概览 */}
-        <div className="rounded-card bg-white p-4 dark:bg-ios-darkcard">
-          <div className="flex items-baseline justify-between">
-            <p className="text-[13px] font-medium text-ios-secondary">本月结余</p>
-            <p className="text-[13px] text-ios-secondary">{new Date().getFullYear()}年{new Date().getMonth() + 1}月</p>
-          </div>
-          <p
-            className={`mt-0.5 text-[34px] font-bold tracking-tight tabular-nums ${
-              stats.balance < 0 ? 'text-ios-red' : 'text-ios-label dark:text-white'
-            }`}
-          >
-            {formatMoney(stats.balance, currency)}
-          </p>
-          <div className="mt-3 flex">
-            <div className="flex-1">
-              <p className="text-[12px] text-ios-secondary">本月收入</p>
-              <p className="mt-0.5 text-[17px] font-semibold tabular-nums text-ios-green">
-                +{formatMoney(stats.income, currency)}
-              </p>
-            </div>
-            <div className="flex-1">
-              <p className="text-[12px] text-ios-secondary">本月支出</p>
-              <p className="mt-0.5 text-[17px] font-semibold tabular-nums text-ios-label dark:text-white">
-                -{formatMoney(stats.expense, currency)}
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="space-y-3.5 px-4">
+        {/* ===== 本月概览（品牌渐变主卡） ===== */}
+        <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3898FF] via-[#1E74F0] to-[#4E46D8] p-5 text-white shadow-hero">
+          <div className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full bg-white/[0.10]" />
+          <div className="pointer-events-none absolute -bottom-24 -left-14 h-48 w-48 rounded-full bg-white/[0.07]" />
 
-        {/* 预算进度 */}
+          <div className="relative">
+            <div className="flex items-center justify-between text-[12px] text-white/75">
+              <span>
+                本月结余 · {now.getFullYear()}年{now.getMonth() + 1}月
+              </span>
+              <button
+                className="flex items-center gap-0.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur active:opacity-70"
+                onClick={() => navigate('/stats')}
+              >
+                统计 <ChevronRight className="h-3 w-3" />
+              </button>
+            </div>
+
+            <p className="mt-2.5 text-[36px] font-bold leading-[1.12] tracking-[-0.035em] tabular-nums">
+              {formatMoney(stats.balance, currency)}
+            </p>
+
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="rounded-2xl bg-white/[0.13] px-3 py-2 backdrop-blur-sm">
+                <p className="flex items-center gap-1 text-[11px] text-white/70">
+                  <ArrowDownLeft className="h-3 w-3" /> 本月收入
+                </p>
+                <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
+                  +{formatMoney(stats.income, currency)}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white/[0.13] px-3 py-2 backdrop-blur-sm">
+                <p className="flex items-center gap-1 text-[11px] text-white/70">
+                  <ArrowUpRight className="h-3 w-3" /> 本月支出
+                </p>
+                <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
+                  -{formatMoney(stats.expense, currency)}
+                </p>
+              </div>
+            </div>
+
+            <button
+              className="mt-3 flex w-full items-center justify-between border-t border-white/15 pt-2.5 text-[12px] text-white/70 active:opacity-70"
+              onClick={() => navigate('/accounts')}
+            >
+              <span>
+                总资产 <span className="font-semibold text-white">{formatMoney(total, currency)}</span>
+              </span>
+              <span className="flex items-center gap-0.5">
+                账户管理 <ChevronRight className="h-3 w-3" />
+              </span>
+            </button>
+          </div>
+        </section>
+
+        {/* ===== 快捷记账 ===== */}
+        <section className="grid grid-cols-5 gap-1 rounded-card bg-white px-2 py-3 shadow-card dark:bg-ios-darkcard">
+          {QUICK_ACTIONS.map((q) => (
+            <button
+              key={q.key}
+              className="flex flex-col items-center gap-1.5 rounded-btn py-1 transition active:scale-95 active:opacity-70"
+              onClick={() =>
+                q.categoryId
+                  ? openAdd({ categoryId: q.categoryId })
+                  : openAdd({ presetType: 'transfer' })
+              }
+            >
+              <span
+                className="flex h-11 w-11 items-center justify-center rounded-[14px]"
+                style={{ backgroundColor: `${q.color}1F`, color: q.color }}
+              >
+                {q.key === 'transfer' ? (
+                  <ArrowLeftRight className="h-5 w-5" strokeWidth={2.1} />
+                ) : (
+                  <CategoryIcon name={q.icon} className="h-5 w-5" strokeWidth={2.1} />
+                )}
+              </span>
+              <span className="text-[11px] font-medium text-ios-label dark:text-[#D1D1D6]">
+                {q.label}
+              </span>
+            </button>
+          ))}
+        </section>
+
+        {/* ===== 预算 ===== */}
         <button
-          className="flex w-full items-center gap-4 rounded-card bg-white p-4 text-left active:opacity-70 dark:bg-ios-darkcard"
+          className="w-full rounded-card bg-white p-4 text-left shadow-card transition active:scale-[0.99] dark:bg-ios-darkcard"
           onClick={() => navigate('/budget')}
         >
           {budget.monthlyTotal > 0 ? (
             <>
-              <ProgressRing size={72} stroke={8} progress={ratio} color={ringColor}>
-                <span className="text-[15px] font-bold tabular-nums text-ios-label dark:text-white">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-[15px] font-semibold text-ios-label dark:text-white">
+                  <span
+                    className="flex h-6 w-6 items-center justify-center rounded-full"
+                    style={{ backgroundColor: `${ringColor}1F`, color: ringColor }}
+                  >
+                    <Target className="h-3.5 w-3.5" />
+                  </span>
+                  本月预算
+                </span>
+                <span className="text-[11px] text-ios-secondary">剩 {daysLeft} 天</span>
+              </div>
+
+              <div className="mt-3 flex items-baseline justify-between">
+                <span
+                  className="text-[24px] font-bold leading-none tracking-tight tabular-nums"
+                  style={{ color: status === 'over' ? '#FF3B30' : undefined }}
+                >
                   {Math.round(ratio * 100)}%
                 </span>
-              </ProgressRing>
-              <div className="min-w-0 flex-1">
-                <p className="text-[16px] font-semibold text-ios-label dark:text-white">
-                  {status === 'over' ? '本月预算已超支' : '本月预算'}
-                </p>
-                <p className="mt-0.5 text-[13px] text-ios-secondary">
-                  已支出 {formatMoney(spent, currency)} / {formatMoney(budget.monthlyTotal, currency)}
-                </p>
-                {status !== 'over' && (
-                  <p className="mt-0.5 text-[12px] text-ios-green">
-                    剩余可用 {formatMoney(budget.monthlyTotal - spent, currency)}
-                  </p>
-                )}
+                <span className="text-[12px] tabular-nums text-ios-secondary">
+                  {formatMoney(spent, currency)} / {formatMoney(budget.monthlyTotal, currency)}
+                </span>
+              </div>
+
+              <ProgressBar progress={ratio} color={ringColor} className="mt-2.5 h-2" />
+
+              <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                <span
+                  className={
+                    status === 'over'
+                      ? 'text-ios-red'
+                      : status === 'warn'
+                        ? 'text-ios-orange'
+                        : 'text-ios-secondary'
+                  }
+                >
+                  {status === 'over'
+                    ? `已超支 ${formatMoney(spent - budget.monthlyTotal, currency)}`
+                    : status === 'warn'
+                      ? '接近预算上限'
+                      : '预算充足'}
+                </span>
+                <span className="text-ios-secondary">
+                  剩余 {formatMoney(Math.max(budget.monthlyTotal - spent, 0), currency)}
+                </span>
               </div>
             </>
           ) : (
-            <>
-              <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-ios-blue/10">
-                <Plus className="h-6 w-6 text-ios-blue" />
-              </div>
-              <div className="flex-1">
-                <p className="text-[16px] font-semibold text-ios-label dark:text-white">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-ios-blue dark:bg-ios-blue/15">
+                <Target className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-semibold text-ios-label dark:text-white">
                   设置月度预算
-                </p>
-                <p className="mt-0.5 text-[13px] text-ios-secondary">
-                  掌控每一笔开销，避免超支
-                </p>
-              </div>
-            </>
+                </span>
+                <span className="mt-0.5 block text-[12px] text-ios-secondary">
+                  给本月消费设个上限，超支前及时提醒
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-ios-tertiary" />
+            </div>
           )}
-          <ChevronRight className="h-4 w-4 shrink-0 text-ios-secondary opacity-50" />
         </button>
 
-        {/* 账户总览 */}
-        <div className="rounded-card bg-white p-4 dark:bg-ios-darkcard">
-          <div className="flex items-baseline justify-between">
-            <p className="text-[13px] font-medium text-ios-secondary">账户总览</p>
-            <p className="text-[13px] font-semibold tabular-nums text-ios-label dark:text-white">
-              总资产 {formatMoney(totalBalance(transactions, accounts), currency)}
-            </p>
-          </div>
-          <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-0.5">
-            {accounts.map((a) => (
+        {/* ===== 账户 ===== */}
+        {accounts.length > 0 && (
+          <section>
+            <div className="flex items-baseline justify-between px-1 pb-1.5">
+              <h2 className="text-[19px] font-bold tracking-[-0.01em] text-ios-label dark:text-white">
+                账户
+              </h2>
               <button
-                key={a.id}
-                className="flex min-w-[76px] flex-1 flex-col items-center gap-1 rounded-btn bg-ios-bg px-2 py-2.5 active:opacity-60 dark:bg-ios-darkcard2"
+                className="flex items-center text-[13px] font-medium text-ios-blue active:opacity-60"
                 onClick={() => navigate('/accounts')}
               >
-                <span
-                  className="flex h-8 w-8 items-center justify-center rounded-full"
-                  style={{ backgroundColor: a.color }}
-                >
-                  <CategoryIcon name={a.icon} className="h-4 w-4 text-white" />
-                </span>
-                <span className="max-w-full truncate text-[11px] text-ios-secondary">{a.name}</span>
-                <span className="max-w-full truncate text-[12px] font-semibold tabular-nums text-ios-label dark:text-white">
-                  {formatMoney(accountBalance(transactions, a), currency)}
-                </span>
+                管理 <ChevronRight className="h-3.5 w-3.5" />
               </button>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        {/* 最近交易 */}
-        <div className="pt-1">
+            <div className="snap-row no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
+              {accounts.map((a) => {
+                const balance = balances[a.id] ?? 0;
+                return (
+                  <button
+                    key={a.id}
+                    className="w-[122px] shrink-0 rounded-card bg-white p-3 text-left shadow-card transition active:scale-[0.97] dark:bg-ios-darkcard"
+                    onClick={() => navigate('/accounts')}
+                  >
+                    <span
+                      className="flex h-9 w-9 items-center justify-center rounded-full"
+                      style={{ backgroundColor: a.color }}
+                    >
+                      <CategoryIcon name={a.icon} className="h-[18px] w-[18px] text-white" />
+                    </span>
+                    <span className="mt-2 block truncate text-[11px] text-ios-secondary">
+                      {a.name}
+                    </span>
+                    <span
+                      className={`mt-0.5 block truncate text-[14px] font-semibold tabular-nums ${
+                        balance < 0 ? 'text-ios-red' : 'text-ios-label dark:text-white'
+                      }`}
+                    >
+                      {formatMoneyShort(balance, currency)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ===== 最近交易 ===== */}
+        <section>
           {transactions.length === 0 ? (
             <EmptyState
               icon={Wallet}
@@ -149,10 +291,12 @@ export function HomePage() {
             />
           ) : (
             <>
-              <div className="flex items-baseline justify-between px-1 pb-1 pt-2">
-                <p className="text-[20px] font-bold text-ios-label dark:text-white">最近交易</p>
+              <div className="flex items-baseline justify-between px-1 pb-0.5 pt-0.5">
+                <h2 className="text-[19px] font-bold tracking-[-0.01em] text-ios-label dark:text-white">
+                  最近交易
+                </h2>
                 <button
-                  className="flex items-center text-[14px] text-ios-blue active:opacity-60"
+                  className="flex items-center text-[13px] font-medium text-ios-blue active:opacity-60"
                   onClick={() => navigate('/transactions')}
                 >
                   全部 <ChevronRight className="h-3.5 w-3.5" />
@@ -160,12 +304,13 @@ export function HomePage() {
               </div>
               <TransactionList
                 groups={recentGroups}
+                onClick={(tx) => openAdd({ editingId: tx.id })}
                 onEdit={(tx) => openAdd({ editingId: tx.id })}
-                onDelete={(tx) => useStore.getState().deleteTransaction(tx.id)}
+                onDelete={handleDelete}
               />
             </>
           )}
-        </div>
+        </section>
       </div>
     </Page>
   );

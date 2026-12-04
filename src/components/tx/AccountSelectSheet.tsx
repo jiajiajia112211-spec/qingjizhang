@@ -24,6 +24,7 @@ export function AccountSelectSheet({
 }: AccountSelectSheetProps) {
   const accounts = useStore((s) => s.accounts);
   const transactions = useStore((s) => s.transactions);
+  const currency = useStore((s) => s.settings.currency);
 
   return (
     <Sheet open={open} onClose={onClose}>
@@ -56,7 +57,7 @@ export function AccountSelectSheet({
                     {a.name}
                   </span>
                   <span className="block text-[12px] text-ios-secondary">
-                    余额 {formatMoney(accountBalance(transactions, a))}
+                    余额 {formatMoney(accountBalance(transactions, a), currency)}
                   </span>
                 </span>
                 {active ? (

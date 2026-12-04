@@ -30,27 +30,28 @@ export default function App() {
   }, []);
 
   return (
-    // 桌面端 430px 居中模拟手机预览。
-    // 页面切换为挂载即播的 CSS 动画（.page-in）：key 变化旧页立即卸载，
-    // 动画由合成器线程驱动，不受主线程渲染影响。
-    <div className="page-in mx-auto min-h-screen w-full max-w-[430px] bg-ios-bg text-ios-label shadow-[0_0_60px_rgba(0,0,0,0.12)] dark:bg-ios-darkbg dark:text-white">
-      <Routes location={location}>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/transactions" element={<TransactionsPage />} />
-        <Route
-          path="/stats"
-          element={
-            <Suspense fallback={null}>
-              <StatsPage />
-            </Suspense>
-          }
-        />
-        <Route path="/budget" element={<BudgetPage />} />
-        <Route path="/accounts" element={<AccountsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="*" element={<HomePage />} />
-      </Routes>
+    // 桌面端 430px 居中模拟手机预览；移动端铺满。
+    // key 变化触发路由级淡入，页面内部内容由 Page 的 content-rise 承载位移。
+    <div className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip bg-ios-bg text-ios-label shadow-[0_0_60px_rgba(0,0,0,0.10)] dark:bg-ios-darkbg dark:text-white">
+      <div key={location.pathname} className="route-fade">
+        <Routes location={location}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/transactions" element={<TransactionsPage />} />
+          <Route
+            path="/stats"
+            element={
+              <Suspense fallback={null}>
+                <StatsPage />
+              </Suspense>
+            }
+          />
+          <Route path="/budget" element={<BudgetPage />} />
+          <Route path="/accounts" element={<AccountsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
+      </div>
 
       {/* 仅 Tab 页显示底部导航 */}
       {isTabPage && <TabBar />}

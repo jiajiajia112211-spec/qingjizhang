@@ -9,6 +9,9 @@ dev-dist/
 vite.config.d.ts
 vite.config.js
 
+# 本地重复副本（只提交外层工程）
+/qingjizhang-main/
+
 # 日志
 logs/
 *.log

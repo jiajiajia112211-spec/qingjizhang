@@ -31,7 +31,7 @@ export function SegmentedControl<V extends string>({
           <button
             key={o.value}
             onClick={() => onChange(o.value)}
-            className="relative min-h-[32px] flex-1 rounded-[7px] px-2 text-[13px] font-medium leading-[18px] transition-colors"
+            className="relative min-h-[32px] flex-1 whitespace-nowrap rounded-[7px] px-1.5 text-[13px] font-medium leading-[18px] transition-colors"
           >
             {active && (
               <motion.span

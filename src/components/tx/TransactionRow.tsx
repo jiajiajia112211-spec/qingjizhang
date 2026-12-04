@@ -34,7 +34,6 @@ export function TransactionRow({
   );
 
   const longPress = useLongPress(() => onLongPress?.());
-
   // 金额展示规则：支出黑色「-」，收入绿色「+」，转账灰色无符号
   const amountText =
     tx.type === 'expense'
@@ -46,7 +45,7 @@ export function TransactionRow({
     tx.type === 'income'
       ? 'text-ios-green'
       : tx.type === 'transfer'
-        ? 'text-ios-secondary dark:text-[#98989F]'
+        ? 'text-ios-secondary'
         : 'text-ios-label dark:text-white';
 
   const title =
@@ -62,37 +61,52 @@ export function TransactionRow({
 
   return (
     <div
-      className="flex min-h-[60px] items-center gap-3 px-3 py-2"
+      className="no-select flex min-h-[62px] items-center gap-3 px-3 py-2 transition-colors active:bg-black/[0.025] dark:active:bg-white/[0.04]"
+      role={selectionMode ? 'checkbox' : 'button'}
+      aria-checked={selectionMode ? !!selected : undefined}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        if (longPress.wasLongPress()) return;
+        selectionMode ? onToggle?.() : onClick?.();
+      }}
       onContextMenu={(e) => e.preventDefault()}
-      {...(selectionMode ? {} : longPress)}
-      onClick={() => (selectionMode ? onToggle?.() : onClick?.())}
+      {...(selectionMode ? {} : { onPointerDown: longPress.onPointerDown })}
+      onClick={() => {
+        // 长按刚触发时吞掉这次 click，避免误打开编辑面板
+        if (longPress.wasLongPress()) return;
+        selectionMode ? onToggle?.() : onClick?.();
+      }}
     >
       {/* 多选勾选圈 */}
       {selectionMode && (
         <span
-          className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition ${
+          className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] transition-all ${
             selected
-              ? 'border-ios-blue bg-ios-blue'
+              ? 'scale-105 border-ios-blue bg-ios-blue'
               : 'border-ios-separator dark:border-white/25'
           }`}
         >
-          {selected && (
-            <span className="h-[10px] w-[10px] rounded-full bg-white" />
-          )}
+          {selected && <span className="h-[9px] w-[9px] rounded-full bg-white" />}
         </span>
       )}
 
       {/* 分类 / 转账图标 */}
       {tx.type === 'transfer' ? (
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ios-secondary">
-          <ArrowLeftRight className="h-5 w-5 text-white" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#8E8E93] to-[#636366]">
+          <ArrowLeftRight className="h-[18px] w-[18px] text-white" strokeWidth={2.2} />
         </span>
       ) : (
         <span
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
           style={{ backgroundColor: category?.color ?? '#8E8E93' }}
         >
-          <CategoryIcon name={category?.icon ?? 'other'} className="h-5 w-5 text-white" />
+          <CategoryIcon
+            name={category?.icon ?? 'other'}
+            className="h-[18px] w-[18px] text-white"
+            strokeWidth={2.2}
+          />
         </span>
       )}
 
@@ -101,7 +115,7 @@ export function TransactionRow({
           {title}
         </span>
         {subtitleParts.length > 0 && (
-          <span className="block truncate text-[12px] text-ios-secondary dark:text-[#98989F]">
+          <span className="mt-0.5 block truncate text-[12px] text-ios-secondary">
             {subtitleParts.join(' · ')}
           </span>
         )}

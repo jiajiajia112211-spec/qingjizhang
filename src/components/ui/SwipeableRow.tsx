@@ -31,6 +31,8 @@ export function SwipeableRow({ children, onEdit, onDelete, disabled }: Swipeable
         {onEdit && (
           <button
             className="flex h-full w-[76px] flex-col items-center justify-center gap-0.5 bg-ios-blue text-white active:opacity-80"
+            tabIndex={open ? 0 : -1}
+            aria-hidden={!open}
             onClick={() => {
               setOpen(false);
               onEdit();
@@ -43,6 +45,8 @@ export function SwipeableRow({ children, onEdit, onDelete, disabled }: Swipeable
         {onDelete && (
           <button
             className="flex h-full w-[76px] flex-col items-center justify-center gap-0.5 bg-ios-red text-white active:opacity-80"
+            tabIndex={open ? 0 : -1}
+            aria-hidden={!open}
             onClick={() => {
               setOpen(false);
               onDelete();
@@ -65,7 +69,13 @@ export function SwipeableRow({ children, onEdit, onDelete, disabled }: Swipeable
         dragElastic={0.06}
         dragMomentum={false}
         onDragEnd={(_, info) => setOpen(info.offset.x < -ACTIONS_WIDTH / 2)}
-        onClick={() => open && setOpen(false)}
+        onClickCapture={(e) => {
+          // 已展开时，首次点击只负责收起，避免误触发行级「编辑」
+          if (open) {
+            e.stopPropagation();
+            setOpen(false);
+          }
+        }}
       >
         {children}
       </motion.div>

@@ -16,6 +16,21 @@ export function formatMoney(n: number, symbol = '¥'): string {
   return `${sign}${symbol}${s}`;
 }
 
+/**
+ * 卡片等空间紧张场景的金额：万元以上缩写为「万」，其余保持两位小数。
+ * 71240 -> ¥7.1万；829 -> ¥829.00
+ */
+export function formatMoneyShort(n: number, symbol = '¥'): string {
+  const abs = Math.abs(n);
+  if (abs >= 10000) {
+    const v = abs / 10000;
+    const digits = v >= 100 ? 0 : 1;
+    const text = v.toFixed(digits).replace(/\.0$/, '');
+    return `${n < 0 ? '-' : ''}${symbol}${text}万`;
+  }
+  return formatMoney(n, symbol);
+}
+
 /** 不带小数的大额缩写（图表轴用）：12345 -> 1.2万 */
 export function formatCompact(n: number): string {
   if (Math.abs(n) >= 100000) return `${(n / 10000).toFixed(1)}万`;

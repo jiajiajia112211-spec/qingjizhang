@@ -19,20 +19,33 @@ export interface AddSheetState {
   editingId: string | null;
   /** 打开时预置的记账类型（如从账户页发起转账） */
   presetType: TxType | null;
+  /** 打开时预选分类（首页快捷入口） */
+  presetCategoryId: string | null;
 }
 
 interface UIState {
   addSheet: AddSheetState;
   toast: ToastMsg | null;
-  openAdd: (opts?: { editingId?: string; presetType?: TxType }) => void;
+  openAdd: (opts?: {
+    editingId?: string;
+    presetType?: TxType;
+    categoryId?: string;
+  }) => void;
   closeAdd: () => void;
   showToast: (message: string, opts?: { type?: 'success' | 'warn'; action?: ToastAction }) => void;
   hideToast: () => void;
 }
 
+const CLOSED: AddSheetState = {
+  open: false,
+  editingId: null,
+  presetType: null,
+  presetCategoryId: null,
+};
+
 /** 会话级 UI 状态（不持久化） */
 export const useUIStore = create<UIState>()((set) => ({
-  addSheet: { open: false, editingId: null, presetType: null },
+  addSheet: CLOSED,
   toast: null,
   openAdd: (opts) =>
     set({
@@ -40,10 +53,10 @@ export const useUIStore = create<UIState>()((set) => ({
         open: true,
         editingId: opts?.editingId ?? null,
         presetType: opts?.presetType ?? null,
+        presetCategoryId: opts?.categoryId ?? null,
       },
     }),
-  closeAdd: () => set({ addSheet: { open: false, editingId: null, presetType: null } }),
-  showToast: (message, opts) =>
-    set({ toast: { id: Date.now(), message, ...opts } }),
+  closeAdd: () => set({ addSheet: CLOSED }),
+  showToast: (message, opts) => set({ toast: { id: Date.now(), message, ...opts } }),
   hideToast: () => set({ toast: null }),
 }));

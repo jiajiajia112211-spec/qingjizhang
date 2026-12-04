@@ -9,8 +9,12 @@ function download(filename: string, content: string, mime: string): void {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Safari 上立即 revoke 可能中断下载，延迟释放更稳
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** 导出完整备份 JSON */
@@ -82,14 +86,38 @@ export function parseBackup(text: string): AppBackup {
   if (!b || b.app !== 'qing-ledger' || !Array.isArray(b.transactions)) {
     throw new Error('不是轻记账的备份文件');
   }
+  const budget: Budget =
+    b.budget && typeof b.budget === 'object'
+      ? {
+          monthlyTotal:
+            typeof b.budget.monthlyTotal === 'number' ? b.budget.monthlyTotal : 0,
+          categoryBudgets:
+            b.budget.categoryBudgets && typeof b.budget.categoryBudgets === 'object'
+              ? b.budget.categoryBudgets
+              : {},
+        }
+      : { monthlyTotal: 0, categoryBudgets: {} };
+  const settings: Settings =
+    b.settings && typeof b.settings === 'object'
+      ? {
+          theme: ['light', 'dark', 'system'].includes(b.settings.theme)
+            ? b.settings.theme
+            : 'system',
+          currency: b.settings.currency || '¥',
+        }
+      : { theme: 'system', currency: '¥' };
   return {
     app: 'qing-ledger',
     version: b.version ?? 1,
     exportedAt: b.exportedAt ?? '',
     transactions: b.transactions,
-    accounts: Array.isArray(b.accounts) ? b.accounts : [],
-    categories: Array.isArray(b.categories) ? b.categories : DEFAULT_CATEGORIES,
-    budget: (b.budget ?? { monthlyTotal: 0, categoryBudgets: {} }) as Budget,
-    settings: (b.settings ?? { theme: 'system', currency: '¥' }) as Settings,
+    accounts:
+      Array.isArray(b.accounts) && b.accounts.length > 0 ? b.accounts : DEFAULT_ACCOUNTS,
+    categories:
+      Array.isArray(b.categories) && b.categories.length > 0
+        ? b.categories
+        : DEFAULT_CATEGORIES,
+    budget,
+    settings,
   };
 }

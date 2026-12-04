@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ArrowLeftRight, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowLeftRight, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { Page } from '../components/layout/Page';
 import { Sheet } from '../components/ui/Sheet';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -7,7 +7,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { CategoryIcon } from '../constants/icons';
 import { useStore } from '../store/useStore';
 import { useUIStore } from '../store/useUIStore';
-import { accountBalance, totalBalance } from '../utils/balance';
+import { accountBalances } from '../utils/balance';
 import { formatMoney } from '../utils/format';
 import { ACCOUNT_PRESETS } from '../constants/categories';
 import type { Account } from '../types';
@@ -22,6 +22,15 @@ export function AccountsPage() {
   const [editing, setEditing] = useState<Account | null>(null);
   const [creating, setCreating] = useState(false);
 
+  const balances = useMemo(
+    () => accountBalances(transactions, accounts),
+    [transactions, accounts],
+  );
+  const total = useMemo(
+    () => Math.round(accounts.reduce((sum, a) => sum + (balances[a.id] ?? 0), 0) * 100) / 100,
+    [accounts, balances],
+  );
+
   return (
     <Page
       title="账户"
@@ -29,33 +38,45 @@ export function AccountsPage() {
       back
       right={
         <button
-          className="flex h-9 w-9 items-center justify-center text-ios-blue active:opacity-50"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-ios-blue active:scale-95 active:opacity-50"
           onClick={() => setCreating(true)}
           aria-label="新增账户"
         >
-          <Plus className="h-5 w-5" />
+          <Plus className="h-5 w-5" strokeWidth={2.3} />
         </button>
       }
     >
-      <div className="space-y-3 px-4">
-        {/* 总资产 */}
-        <div className="rounded-card bg-white p-4 text-center dark:bg-ios-darkcard">
-          <p className="text-[13px] text-ios-secondary">净资产（所有账户余额合计）</p>
-          <p className="mt-1 text-[32px] font-bold tracking-tight tabular-nums text-ios-label dark:text-white">
-            {formatMoney(totalBalance(transactions, accounts), currency)}
-          </p>
+      <div className="space-y-3.5 px-4">
+        {/* 净资产 */}
+        <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#22243A] via-[#252A4A] to-[#0B2C6B] p-5 text-white shadow-hero">
+          <div className="pointer-events-none absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/[0.08]" />
+          <div className="pointer-events-none absolute -bottom-16 -left-8 h-36 w-36 rounded-full bg-white/[0.05]" />
+          <div className="relative">
+            <p className="text-[12px] text-white/65">净资产 · 所有账户余额合计</p>
+            <p className="mt-1.5 text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+              {formatMoney(total, currency)}
+            </p>
+            <div className="mt-3 flex gap-1.5">
+              <span className="rounded-full bg-white/[0.12] px-2.5 py-1 text-[10px] text-white/80">
+                {accounts.length} 个账户
+              </span>
+              <span className="rounded-full bg-white/[0.12] px-2.5 py-1 text-[10px] text-white/80">
+                余额实时计算
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* 操作按钮 */}
-        <div className="flex gap-3">
+        <div className="flex gap-2.5">
           <button
-            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-btn bg-ios-blue text-[15px] font-semibold text-white active:opacity-80"
+            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-btn bg-gradient-to-br from-[#3898FF] to-[#0067E0] text-[14px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(0,100,230,0.9)] transition active:scale-[0.98]"
             onClick={() => openAdd({ presetType: 'transfer' })}
           >
             <ArrowLeftRight className="h-4 w-4" /> 转账
           </button>
           <button
-            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-btn bg-black/[0.06] text-[15px] font-semibold text-ios-label active:opacity-60 dark:bg-white/[0.1] dark:text-white"
+            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-btn bg-white text-[14px] font-semibold text-ios-label shadow-card transition active:scale-[0.98] dark:bg-ios-darkcard dark:text-white"
             onClick={() => setCreating(true)}
           >
             <Plus className="h-4 w-4" /> 新增账户
@@ -64,7 +85,7 @@ export function AccountsPage() {
 
         {/* 账户列表 */}
         {accounts.length === 0 ? (
-          <div className="rounded-card bg-white dark:bg-ios-darkcard">
+          <div className="rounded-card bg-white shadow-card dark:bg-ios-darkcard">
             <EmptyState
               icon={Plus}
               title="还没有账户"
@@ -73,38 +94,44 @@ export function AccountsPage() {
             />
           </div>
         ) : (
-          <div className="overflow-hidden rounded-card bg-white dark:bg-ios-darkcard">
-            {accounts.map((a) => (
-              <button
-                key={a.id}
-                className="flex w-full items-center gap-3 border-b-[0.5px] border-ios-separator px-4 py-3 text-left last:border-0 active:bg-black/[0.03] dark:border-white/[0.12] dark:active:bg-white/[0.04]"
-                onClick={() => setEditing(a)}
-              >
-                <span
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-                  style={{ backgroundColor: a.color }}
+          <div className="overflow-hidden rounded-card bg-white shadow-card dark:bg-ios-darkcard">
+            {accounts.map((a) => {
+              const balance = balances[a.id] ?? 0;
+              return (
+                <button
+                  key={a.id}
+                  className="flex w-full items-center gap-3 border-b-[0.5px] border-ios-separator px-4 py-3.5 text-left last:border-0 active:bg-black/[0.025] dark:border-white/[0.12] dark:active:bg-white/[0.04]"
+                  onClick={() => setEditing(a)}
                 >
-                  <CategoryIcon name={a.icon} className="h-5 w-5 text-white" />
-                </span>
-                <span className="flex-1 text-[16px] font-medium text-ios-label dark:text-white">
-                  {a.name}
-                </span>
-                <span
-                  className={`text-[16px] font-semibold tabular-nums ${
-                    accountBalance(transactions, a) < 0
-                      ? 'text-ios-red'
-                      : 'text-ios-label dark:text-white'
-                  }`}
-                >
-                  {formatMoney(accountBalance(transactions, a), currency)}
-                </span>
-              </button>
-            ))}
+                  <span
+                    className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full"
+                    style={{ backgroundColor: a.color }}
+                  >
+                    <CategoryIcon
+                      name={a.icon}
+                      className="h-[19px] w-[19px] text-white"
+                      strokeWidth={2.1}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-ios-label dark:text-white">
+                    {a.name}
+                  </span>
+                  <span
+                    className={`shrink-0 text-[16px] font-semibold tabular-nums ${
+                      balance < 0 ? 'text-ios-red' : 'text-ios-label dark:text-white'
+                    }`}
+                  >
+                    {formatMoney(balance, currency)}
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-ios-tertiary" />
+                </button>
+              );
+            })}
           </div>
         )}
 
-        <p className="px-2 text-[12px] leading-5 text-ios-secondary dark:text-[#98989F]">
-          账户余额由初始余额与全部交易流水实时计算，点击账户可修改名称与初始余额。
+        <p className="px-2 text-[11px] leading-5 text-ios-secondary">
+          账户余额由初始余额与全部交易流水实时计算。点击账户可修改名称、图标与初始余额；删除账户会同时删除其相关交易。
         </p>
       </div>
 
@@ -132,6 +159,7 @@ function AccountFormSheet({
   onClose: () => void;
 }) {
   const transactions = useStore((s) => s.transactions);
+  const accountCount = useStore((s) => s.accounts.length);
   const [name, setName] = useState('');
   const [presetIdx, setPresetIdx] = useState(0);
   const [initial, setInitial] = useState('');
@@ -196,22 +224,32 @@ function AccountFormSheet({
 
   return (
     <>
-      <Sheet open={open} onClose={onClose}>
-        <div className="pb-safe">
-          <h3 className="pb-3 text-center text-[17px] font-semibold text-ios-label dark:text-white">
-            {account ? '编辑账户' : '新增账户'}
-          </h3>
+      <Sheet open={open} onClose={onClose} className="max-h-[90vh]">
+        <div className="flex max-h-[90vh] flex-col">
+          <div className="relative flex items-center justify-center px-4 pb-3">
+            <h3 className="text-[17px] font-semibold text-ios-label dark:text-white">
+              {account ? '编辑账户' : '新增账户'}
+            </h3>
+            <button
+              className="absolute right-4 flex h-8 w-8 items-center justify-center rounded-full bg-black/[0.06] text-ios-secondary active:opacity-60 dark:bg-white/[0.12]"
+              onClick={onClose}
+              aria-label="关闭"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-          <div className="space-y-3 px-4">
+          <div className="scroll-contain min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-2">
             {/* 图标选择 */}
-            <div className="flex justify-center gap-4 rounded-card bg-ios-bg p-3 dark:bg-ios-darkcard2">
+            <div className="flex justify-between gap-2 rounded-card bg-ios-bg p-3 dark:bg-ios-darkcard2">
               {ACCOUNT_PRESETS.map((p, i) => (
                 <button
                   key={p.icon}
-                  className={`flex h-12 w-12 items-center justify-center rounded-full transition ${
+                  aria-label={`选择${p.icon}图标`}
+                  className={`flex h-11 w-11 items-center justify-center rounded-full transition active:scale-95 ${
                     i === presetIdx
-                      ? 'ring-2 ring-ios-blue ring-offset-2 ring-offset-white dark:ring-offset-ios-darkcard'
-                      : 'opacity-70'
+                      ? 'ring-2 ring-ios-blue ring-offset-2 ring-offset-white dark:ring-offset-ios-darkcard2'
+                      : 'opacity-60'
                   }`}
                   style={{ backgroundColor: p.color }}
                   onClick={() => setPresetIdx(i)}
@@ -222,41 +260,49 @@ function AccountFormSheet({
             </div>
 
             {/* 名称 */}
-            <div className="flex items-center gap-3 rounded-card bg-ios-bg px-4 dark:bg-ios-darkcard2">
-              <span className="text-[15px] text-ios-secondary">名称</span>
+            <div className="flex items-center gap-3 rounded-[14px] bg-ios-bg px-4 dark:bg-ios-darkcard2">
+              <span className="shrink-0 text-[14px] text-ios-secondary">名称</span>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="如：招行储蓄卡"
                 maxLength={12}
-                className="min-h-[48px] w-full bg-transparent text-right text-[16px] text-ios-label outline-none placeholder:text-ios-secondary dark:text-white"
+                className="min-h-[48px] w-full bg-transparent text-right text-[16px] text-ios-label outline-none placeholder:text-ios-tertiary dark:text-white"
               />
             </div>
 
             {/* 初始余额 */}
-            <div className="flex items-center gap-3 rounded-card bg-ios-bg px-4 dark:bg-ios-darkcard2">
-              <span className="text-[15px] text-ios-secondary">初始余额</span>
+            <div className="flex items-center gap-3 rounded-[14px] bg-ios-bg px-4 dark:bg-ios-darkcard2">
+              <span className="shrink-0 text-[14px] text-ios-secondary">初始余额</span>
               <input
                 type="number"
                 inputMode="decimal"
                 value={initial}
                 onChange={(e) => setInitial(e.target.value)}
                 placeholder="0.00"
-                className="min-h-[48px] w-full bg-transparent text-right text-[16px] tabular-nums text-ios-label outline-none placeholder:text-ios-secondary dark:text-white"
+                className="min-h-[48px] w-full bg-transparent text-right text-[16px] tabular-nums text-ios-label outline-none placeholder:text-ios-tertiary dark:text-white"
               />
             </div>
 
             {account && (
               <button
-                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-btn bg-ios-red/10 text-[15px] font-semibold text-ios-red active:opacity-60"
-                onClick={() => setConfirmDelete(true)}
+                className="flex h-11 w-full items-center justify-center gap-1.5 rounded-btn bg-ios-red/10 text-[14px] font-semibold text-ios-red transition active:opacity-60 disabled:opacity-40"
+                disabled={accountCount <= 1}
+                onClick={() => {
+                  if (accountCount <= 1) {
+                    showToast('至少保留一个账户', { type: 'warn' });
+                    return;
+                  }
+                  setConfirmDelete(true);
+                }}
               >
-                <Trash2 className="h-4 w-4" /> 删除该账户
+                <Trash2 className="h-4 w-4" />
+                {accountCount <= 1 ? '至少保留一个账户' : '删除该账户'}
               </button>
             )}
           </div>
 
-          <div className="flex gap-3 p-4 pt-4">
+          <div className="flex gap-3 p-4 pt-3">
             <button
               className="h-11 flex-1 rounded-btn bg-black/[0.06] text-[16px] font-semibold text-ios-label active:opacity-60 dark:bg-white/[0.1] dark:text-white"
               onClick={onClose}
@@ -264,7 +310,7 @@ function AccountFormSheet({
               取消
             </button>
             <button
-              className="h-11 flex-[2] rounded-btn bg-ios-blue text-[16px] font-semibold text-white active:opacity-80"
+              className="h-11 flex-[2] rounded-btn bg-gradient-to-br from-[#3898FF] to-[#0067E0] text-[16px] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(0,100,230,0.9)] active:opacity-90"
               onClick={save}
             >
               {account ? '保存' : '创建'}

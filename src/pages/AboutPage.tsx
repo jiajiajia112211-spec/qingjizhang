@@ -1,7 +1,7 @@
 import { Github, Info } from 'lucide-react';
 import { Page } from '../components/layout/Page';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 const TECHS = [
   'React 18',

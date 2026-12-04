@@ -4,7 +4,9 @@
 
 :root {
   color-scheme: light;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
+
 .dark {
   color-scheme: dark;
 }
@@ -12,12 +14,23 @@
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
+  height: 100%;
 }
 
 body {
+  min-height: 100%;
+  margin: 0;
+  background: #f2f2f7;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter,
     'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
   overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.dark body {
+  background: #000;
 }
 
 /* 输入框字号 >= 16px，避免 iOS 聚焦时页面自动放大 */
@@ -37,6 +50,12 @@ select,
   touch-action: manipulation;
 }
 
+/* 键盘可访问：仅在键盘聚焦时显示焦点环，鼠标 / 触摸不打扰 */
+:focus-visible {
+  outline: 2px solid rgba(0, 122, 255, 0.65);
+  outline-offset: 2px;
+}
+
 /* 常驻动画元素提升为独立合成层，避免主线程重绘掉帧 */
 .gpu-layer {
   will-change: transform;
@@ -51,7 +70,7 @@ select,
 
 /* ===== 底部弹窗：CSS 过渡驱动（合成器线程），iOS sheet 同款曲线 ===== */
 .sheet-backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.42);
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -72,7 +91,7 @@ select,
 
 /* ===== 居中确认弹窗 ===== */
 .confirm-backdrop {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.42);
   opacity: 0;
   transition: opacity 0.18s ease;
 }
@@ -108,22 +127,33 @@ select,
   transform: none;
 }
 
-/* ===== 页面切换（挂载即播的 CSS 动画，替代 JS 驱动的 tween） ===== */
-@keyframes page-in {
+/* ===== 路由切换：只动 opacity，避免 transform 影响 fixed 导航栏 ===== */
+@keyframes route-fade {
   from {
     opacity: 0;
-    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+  }
+}
+.route-fade {
+  animation: route-fade 0.22s ease-out;
+}
+
+/* ===== 页面内容入场：轻微上移，提升页面切换的方向感 ===== */
+@keyframes content-rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-.page-in {
-  /* backwards：结束后不残留 transform。
-     若残留（both/forwards），容器会成为 fixed 后代的包含块，
-     导致 TabBar/导航栏随页面滚动、文档高度虚增 */
-  animation: page-in 0.2s ease-out backwards;
+.content-rise {
+  /* backwards：动画结束后不残留 transform，避免成为 fixed 后代的包含块 */
+  animation: content-rise 0.26s cubic-bezier(0.32, 0.72, 0, 1) backwards;
 }
 
 /* iOS 安全区工具类 */
@@ -153,4 +183,36 @@ select,
 input[type='date'] {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* 深色模式下统一提升次级文本对比度（避免遗漏 dark: 变体的局部过暗） */
+.dark .text-ios-secondary {
+  color: #a1a1a6;
+}
+.dark .text-ios-tertiary {
+  color: #8e8e93;
+}
+.dark .text-ios-label {
+  color: #ffffff;
+}
+
+/* 可横滑卡片：滚动吸附 + 边缘不裁切阴影 */
+.snap-row {
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 16px;
+}
+.snap-row > * {
+  scroll-snap-align: start;
+}
+
+/* 尊重系统「减弱动态效果」 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

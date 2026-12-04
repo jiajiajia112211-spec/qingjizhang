@@ -121,6 +121,8 @@ export function Sheet({ open, onClose, children, className = '', keepMounted }: 
   return (
     <div
       aria-hidden={!open}
+      role="dialog"
+      aria-modal="true"
       className={`fixed inset-0 z-50 ${open && shown ? 'sheet-open' : 'sheet-closed'} ${
         open ? '' : 'pointer-events-none'
       }`}

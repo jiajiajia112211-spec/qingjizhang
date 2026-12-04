@@ -117,13 +117,17 @@ export const useStore = create<AppState>()(
         })),
 
       deleteAccount: (id) =>
-        set((s) => ({
-          accounts: s.accounts.filter((a) => a.id !== id),
-          // 级联删除：本账户的收支 + 转账两端任一涉及即删除
-          transactions: s.transactions.filter(
-            (t) => t.accountId !== id && t.toAccountId !== id,
-          ),
-        })),
+        set((s) => {
+          // 至少保留一个账户，否则记账表单没有可用的资金账户
+          if (s.accounts.length <= 1) return {};
+          return {
+            accounts: s.accounts.filter((a) => a.id !== id),
+            // 级联删除：本账户的收支 + 转账两端任一涉及即删除
+            transactions: s.transactions.filter(
+              (t) => t.accountId !== id && t.toAccountId !== id,
+            ),
+          };
+        }),
 
       setTotalBudget: (n) =>
         set((s) => ({ budget: { ...s.budget, monthlyTotal: Math.max(0, n) } })),

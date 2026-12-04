@@ -112,16 +112,14 @@ export const EMPTY_FILTER: TxFilter = {
   to: null,
 };
 
-/** 统计已启用的筛选条件数量（用于筛选按钮角标） */
+/** 统计已启用的筛选条件数量（用于筛选按钮角标，与 chips 数量保持一致） */
 export function countActiveFilters(f: TxFilter): number {
   let n = 0;
   if (f.type !== 'all') n++;
-  n += f.categoryIds.length > 0 ? 1 : 0;
-  n += f.accountIds.length > 0 ? 1 : 0;
-  if (f.minAmount !== null) n++;
-  if (f.maxAmount !== null) n++;
-  if (f.from) n++;
-  if (f.to) n++;
+  if (f.categoryIds.length > 0) n++;
+  if (f.accountIds.length > 0) n++;
+  if (f.minAmount !== null || f.maxAmount !== null) n++;
+  if (f.from || f.to) n++;
   return n;
 }
 

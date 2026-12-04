@@ -17,7 +17,7 @@ interface PageProps {
 
 /**
  * 页面骨架：固定毛玻璃导航栏（44px + 顶部安全区）+ 大标题 + 内容区。
- * 桌面端限制 430px 居中，模拟手机预览。
+ * 内容区带轻微上移入场动画；fixed 导航栏不参与 transform，避免定位漂移。
  */
 export function Page({ title, large, back, right, tabPadding, children }: PageProps) {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export function Page({ title, large, back, right, tabPadding, children }: PagePr
   // 页面切换时回到顶部，并监听滚动以切换导航栏状态
   useEffect(() => {
     window.scrollTo(0, 0);
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -42,30 +42,30 @@ export function Page({ title, large, back, right, tabPadding, children }: PagePr
     <div
       className={
         tabPadding
-          ? 'pb-[calc(72px+env(safe-area-inset-bottom))]'
-          : 'pb-[calc(24px+env(safe-area-inset-bottom))]'
+          ? 'pb-[calc(74px+env(safe-area-inset-bottom))]'
+          : 'pb-[calc(28px+env(safe-area-inset-bottom))]'
       }
     >
       {/* 固定导航栏 */}
       <header
-        className={`fixed left-1/2 top-0 z-40 w-full max-w-[430px] -translate-x-1/2 pt-safe transition-all duration-200 ${
+        className={`fixed left-1/2 top-0 z-40 w-full max-w-[430px] -translate-x-1/2 pt-safe transition-colors duration-200 ${
           scrolled
-            ? 'border-b-[0.5px] border-ios-separator bg-white/70 backdrop-blur-xl dark:border-ios-darkseparator dark:bg-black/60'
-            : 'border-b-[0.5px] border-transparent bg-ios-bg dark:bg-ios-darkbg'
+            ? 'border-b-[0.5px] border-ios-separator bg-white/75 backdrop-blur-xl dark:border-ios-darkseparator dark:bg-black/65'
+            : 'border-b-[0.5px] border-transparent bg-transparent'
         }`}
       >
         <div className="relative flex h-11 items-center justify-center px-2">
           {back && (
             <button
-              className="absolute left-1 flex h-11 w-11 items-center justify-center text-ios-blue active:opacity-50"
+              className="absolute left-1 flex h-11 w-11 items-center justify-center rounded-full text-ios-blue transition active:scale-95 active:opacity-60"
               onClick={goBack}
               aria-label="返回"
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronLeft className="h-6 w-6" strokeWidth={2.2} />
             </button>
           )}
           {(!large || scrolled) && (
-            <span className="text-[17px] font-semibold text-ios-label dark:text-white">
+            <span className="text-[17px] font-semibold tracking-[-0.01em] text-ios-label dark:text-white">
               {title}
             </span>
           )}
@@ -74,9 +74,9 @@ export function Page({ title, large, back, right, tabPadding, children }: PagePr
       </header>
 
       {/* 内容：顶部让出导航栏高度 */}
-      <div className="pt-[calc(env(safe-area-inset-top)+44px)]">
+      <div className="content-rise pt-[calc(env(safe-area-inset-top)+44px)]">
         {large && (
-          <h1 className="px-5 pb-2 pt-1 text-[34px] font-bold leading-tight tracking-tight text-ios-label dark:text-white">
+          <h1 className="px-5 pb-2 pt-1 text-[32px] font-bold leading-tight tracking-[-0.025em] text-ios-label dark:text-white">
             {title}
           </h1>
         )}

@@ -5,7 +5,7 @@ import { useUIStore, type ToastMsg } from '../../store/useUIStore';
 
 /**
  * iOS 风格 Toast：顶部居中深色胶囊，支持成功 / 警告样式与「撤销」动作按钮。
- * 2.4s 无动作自动消失；带动作时延长到 4s。
+ * 2.4s 无动作自动消失；带动作时延长到 5s。
  * 进出场为 CSS 过渡（合成器线程），不依赖 JS 逐帧动画。
  */
 export function ToastHost() {
@@ -26,7 +26,7 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
-    const delay = toast.action ? 4000 : 2400;
+    const delay = toast.action ? 5000 : 2400;
     const timer = window.setTimeout(hideToast, delay);
     return () => window.clearTimeout(timer);
   }, [toast, hideToast]);
@@ -40,7 +40,7 @@ export function ToastHost() {
       }`}
     >
       {rendered && (
-        <div className="toast-pill pointer-events-auto">
+        <div className="toast-pill pointer-events-auto" role="status" aria-live="polite">
           <div className="no-select flex items-center gap-2 rounded-full bg-[#1C1C1E]/95 px-4 py-2 text-[14px] text-white shadow-lg backdrop-blur-md">
             {rendered.type === 'warn' ? (
               <AlertTriangle className="h-4 w-4 shrink-0 text-ios-orange" />

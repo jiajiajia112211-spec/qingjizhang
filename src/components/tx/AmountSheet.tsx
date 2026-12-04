@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Sheet } from '../ui/Sheet';
 import { Numpad } from './Numpad';
+import { useStore } from '../../store/useStore';
 import { evalExpr, formatExpression, formatMoney } from '../../utils/format';
 
 interface AmountSheetProps {
@@ -23,6 +24,7 @@ export function AmountSheet({
   onClose,
   onConfirm,
 }: AmountSheetProps) {
+  const currency = useStore((s) => s.settings.currency);
   const [expr, setExpr] = useState(initial);
 
   useEffect(() => {
@@ -35,28 +37,35 @@ export function AmountSheet({
 
   return (
     <Sheet open={open} onClose={onClose}>
-      <div className="pb-safe">
-        <h3 className="pb-1 text-center text-[17px] font-semibold text-ios-label dark:text-white">
-          {title}
-        </h3>
-        {allowClear && (
-          <div className="flex justify-center pb-1">
+      <div>
+        <div className="relative flex items-center justify-center px-4 pb-1">
+          <h3 className="text-[17px] font-semibold text-ios-label dark:text-white">{title}</h3>
+          {allowClear && (
             <button
-              className="text-[13px] text-ios-red active:opacity-60"
+              className="absolute right-4 rounded-full bg-ios-red/10 px-2.5 py-1 text-[11px] font-medium text-ios-red active:opacity-60"
               onClick={() => {
                 onConfirm(0);
                 onClose();
               }}
             >
-              清除该预算
+              清除
             </button>
-          </div>
-        )}
-        <div className="flex items-baseline justify-end px-5 pb-1">
-          <span className="text-[30px] font-semibold tracking-tight text-ios-label dark:text-white">
-            {formatExpression(expr) || '0'}
-          </span>
+          )}
         </div>
+
+        <div className="px-5 pb-1 pt-3">
+          <p className="text-[11px] text-ios-secondary">金额</p>
+          <div className="mt-1 flex items-baseline justify-end gap-1.5">
+            <span className="text-[17px] font-semibold text-ios-tertiary">{currency}</span>
+            <span className="text-[34px] font-bold leading-none tracking-[-0.03em] tabular-nums text-ios-label dark:text-white">
+              {formatExpression(expr) || '0'}
+            </span>
+          </div>
+          <div className="mt-0.5 h-4 text-right text-[12px] text-ios-secondary">
+            {(expr.includes('+') || expr.includes('-')) && `= ${formatMoney(amount, currency)}`}
+          </div>
+        </div>
+
         <Numpad
           expr={expr}
           onChange={setExpr}

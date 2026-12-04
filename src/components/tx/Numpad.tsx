@@ -40,14 +40,14 @@ export function Numpad({ expr, onChange, onSave, saveDisabled, saveLabel = '保�
   };
 
   return (
-    <div className="no-select grid grid-cols-4 gap-1.5 p-3 pb-safe">
+    <div className="no-select grid grid-cols-4 gap-2 p-3 pb-safe">
       {KEYS.flat().map((key) => {
         if (key === 'SAVE') {
           return (
             <button
               key={key}
-              className={`col-span-2 h-[46px] rounded-btn bg-ios-blue text-[17px] font-semibold text-white transition-[transform,opacity] duration-100 active:scale-[0.98] ${
-                saveDisabled ? 'opacity-40' : ''
+              className={`col-span-2 h-[52px] rounded-[14px] bg-gradient-to-br from-[#3898FF] to-[#0067E0] text-[17px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(0,100,230,0.8)] transition-[transform,opacity] duration-100 active:scale-[0.98] ${
+                saveDisabled ? 'opacity-35 shadow-none' : ''
               }`}
               onClick={press.bind(null, key)}
             >
@@ -55,15 +55,22 @@ export function Numpad({ expr, onChange, onSave, saveDisabled, saveLabel = '保�
             </button>
           );
         }
+
+        const isOperator = key === '+' || key === '-';
         const label = key === 'del' ? '删除' : key === '+' ? '加' : key === '-' ? '减' : key;
+
         return (
           <button
             key={key}
             aria-label={label}
-            className="flex h-[46px] items-center justify-center rounded-btn bg-black/[0.05] text-[22px] font-medium text-ios-label transition-[transform,opacity] duration-100 active:scale-95 active:opacity-70 dark:bg-white/[0.08] dark:text-white"
+            className={`flex h-[52px] items-center justify-center rounded-[14px] text-[23px] font-medium transition-[transform,opacity] duration-100 active:scale-95 active:opacity-70 ${
+              isOperator
+                ? 'bg-ios-blue/[0.09] text-ios-blue dark:bg-ios-blue/[0.16]'
+                : 'bg-black/[0.045] text-ios-label dark:bg-white/[0.08] dark:text-white'
+            }`}
             onClick={press.bind(null, key)}
           >
-            {key === 'del' ? <Delete className="h-6 w-6" strokeWidth={1.8} /> : key}
+            {key === 'del' ? <Delete className="h-[22px] w-[22px]" strokeWidth={1.8} /> : key}
           </button>
         );
       })}
