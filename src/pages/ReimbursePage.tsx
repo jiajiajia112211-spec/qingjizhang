@@ -141,7 +141,7 @@ export function ReimbursePage() {
           <div className="relative">
             <div className="flex items-center justify-between text-[12px] text-white/75">
               <span>待报销</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+              <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white">
                 共 {summary.pendingCount} 笔
               </span>
             </div>
@@ -151,13 +151,13 @@ export function ReimbursePage() {
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-2xl bg-white/[0.13] px-3 py-2 backdrop-blur-sm">
+              <div className="rounded-2xl bg-white/[0.13] px-3 py-2">
                 <p className="text-[11px] text-white/70">本月垫付</p>
                 <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
                   {formatMoney(summary.monthAdvance, currency)}
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/[0.13] px-3 py-2 backdrop-blur-sm">
+              <div className="rounded-2xl bg-white/[0.13] px-3 py-2">
                 <p className="text-[11px] text-white/70">累计已到账</p>
                 <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
                   {formatMoney(summary.receivedTotal, currency)}

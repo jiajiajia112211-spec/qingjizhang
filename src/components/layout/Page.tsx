@@ -50,8 +50,8 @@ export function Page({ title, large, back, right, tabPadding, children }: PagePr
       <header
         className={`fixed left-1/2 top-0 z-40 w-full max-w-[430px] -translate-x-1/2 pt-safe transition-colors duration-200 ${
           scrolled
-            ? 'border-b-[0.5px] border-ios-separator bg-white/75 backdrop-blur-xl dark:border-ios-darkseparator dark:bg-black/65'
-            : 'border-b-[0.5px] border-transparent bg-transparent'
+            ? 'page-header-scrolled border-b-[0.5px] border-ios-separator dark:border-ios-darkseparator'
+            : 'border-b-[0.5px] border-transparent'
         }`}
       >
         <div className="relative flex h-11 items-center justify-center px-2">

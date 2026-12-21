@@ -263,7 +263,8 @@ export function mountPixelToggle(
     if (destroyed) return;
     const rect = root.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    engine.resize(rect.width, rect.height, win.devicePixelRatio || 1);
+    // Cap backing-store DPR at 2: on 3x phones this cuts fragment shading work ~2.25x with no visible loss for crisp pixel art.
+    engine.resize(rect.width, rect.height, Math.min(win.devicePixelRatio || 1, 2));
   };
 
   // --- Pointer input -------------------------------------------------------

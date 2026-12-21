@@ -6,16 +6,16 @@
 
 一款简洁优雅的 **iOS 风格移动端记账 PWA**。纯前端实现、零后端、零付费 API，数据完全保存在本机浏览器（localStorage），支持 **离线使用** 与 **添加到 iOS / Android 主屏幕**，体验接近原生 App。可一键部署到 GitHub Pages。
 
-| 报销 · 待报销 | 报销到账 | 首页 | 明细 | 设置 |
+| 报销 · 待报销 | 首页（玻璃底栏） | 明细 | 设置 | 统计（二级页） |
 | --- | --- | --- | --- | --- |
-| ![报销待报销](docs/preview-v1.2/04-reimburse-pending.png) | ![报销到账](docs/preview-v1.2/08-settle-sheet.png) | ![首页](docs/preview-v1.2/11-home.png) | ![明细](docs/preview-v1.2/12-transactions.png) | ![设置](docs/preview-v1.2/14-settings.png) |
+| ![报销待报销](docs/preview-iphone16pro/03-reimburse-pending.png) | ![首页](docs/preview-iphone16pro/01-home.png) | ![明细](docs/preview-iphone16pro/12-transactions.png) | ![设置](docs/preview-iphone16pro/08-settings-top.png) | ![统计](docs/preview-iphone16pro/13-stats.png) |
 
-> 当前版本 **v1.2.0**（新增「报销」Tab：公司垫付 + 报销到账）。功能说明见 [`报销垫付功能说明-v1.2.md`](报销垫付功能说明-v1.2.md)，v1.2 全部截图见 [`docs/preview-v1.2/`](docs/preview-v1.2/)，v1.1 UI 改版截图见 [`docs/preview/`](docs/preview/)，v1.1 改动说明见 [`UI优化说明-v1.1.md`](UI优化说明-v1.1.md)。
+> 当前版本 **v1.2.0**（「报销」Tab：公司垫付 + 报销到账；底部导航桌面端为上游 MIT `GlassTabs` / `GlassLens` 液态玻璃，手机端为不加载 WebGL 的纯 CSS 轻量滑动药丸模式）。功能说明见 [`报销垫付功能说明-v1.2.md`](报销垫付功能说明-v1.2.md)，iPhone 16 Pro 实机比例截图见 [`docs/preview-iphone16pro/`](docs/preview-iphone16pro/)，v1.2 全部截图见 [`docs/preview-v1.2/`](docs/preview-v1.2/)，v1.1 UI 改版截图见 [`docs/preview/`](docs/preview/)，v1.1 改动说明见 [`UI优化说明-v1.1.md`](UI优化说明-v1.1.md)。
 
 ## ✨ 功能
 
 ### 首页
-- 右上角齿轮进入设置（设置不再占底部 Tab）
+- 右上角「统计 >」胶囊进入统计二级页（统计不再占底部 Tab）
 - 品牌渐变月度概览卡：收入 / 支出 / 结余 / 总资产一屏掌握（个人口径，不含公司垫付与报销到账）
 - 5 宫格快捷记账（餐饮 / 交通 / 购物 / 娱乐 / 转账），点按直接带入分类
 - 待报销入口条：有未报销的公司垫付时显示笔数与合计，点按直达「报销」页
@@ -52,6 +52,7 @@
 - **长按进入多选模式**，支持全选与批量删除（带确认弹窗），底部固定删除条
 
 ### 统计
+- 入口：首页右上角「统计 >」胶囊（二级页，左上角返回首页；底部导航不再保留统计 Tab）
 - 月份切换（点按月份可回到本月）
 - 月度收支趋势（近 6 / 12 个月面积图切换）
 - 支出 / 收入分类占比环形图（中心显示合计），分类排行可点按跳转对应明细
@@ -68,7 +69,7 @@
 - 新增 / 编辑 / 删除账户（删除会级联删除相关交易，需确认；至少保留一个账户；若被删除账户是某笔已到账垫付的「到账账户」，该笔垫付自动回到待报销）
 
 ### 设置
-- 从首页右上角齿轮进入（二级页，带返回按钮）
+- 底部第四个 Tab（`首页 / 明细 / 报销 / 设置`），与首页同层级：保留底部导航、无返回按钮，大标题与安全区适配
 - **外观**：像素日夜开关（`PixelToggle`）铺满卡片内宽，顶部显示当前「日间 / 夜间」并随主题实时变化；支持轻点、键盘 Space / Enter、横向拖动与触屏，切换时像素散开重组、光带绕行玻璃外沿，带轻响（真实点击才发声）
 - **跟随系统**：独立分组开关。开启后随 iOS 系统浅色 / 深色自动联动；关闭时落在当前生效的浅色或深色，避免画面跳变；手动操作像素开关会写入显式主题并自动关闭跟随系统
 - **通用**：货币单位（¥ $ € £ ￥）
@@ -93,7 +94,7 @@
 
 ## 🛠 技术栈
 
-React 19 · TypeScript · Vite · Tailwind CSS 3 · Zustand（persist 持久化）· React Router（HashRouter）· Recharts · Framer Motion · date-fns · lucide-react · vite-plugin-pwa · Liquid Glass（`@ui-sdk/core` / `@ui-sdk/react` + 上游 MIT `GlassButton`）
+React 19 · TypeScript · Vite · Tailwind CSS 3 · Zustand（persist 持久化）· React Router（HashRouter）· Recharts · Framer Motion · date-fns · lucide-react · vite-plugin-pwa · Liquid Glass（`@ui-sdk/core@0.1.0-beta.13` / `@ui-sdk/react@0.1.0-beta.13` + 上游 MIT `bilalgursen/liquid-glass`：`GlassButton` / `GlassLens` / `GlassTabs`）
 
 ## 🚀 本地运行
 
@@ -158,9 +159,11 @@ qing-ledger/
 │   ├── store/
 │   │   ├── useStore.ts            # 核心数据（persist 到 localStorage）
 │   │   └── useUIStore.ts          # 会话级 UI 状态（弹窗 / Toast）
-│   ├── hooks/                     # useTheme / useIsDark / useLongPress
+│   ├── hooks/                     # useTheme / useIsDark / useLongPress / useCoarsePointer（桌面 / 手机导航模式判断）
 │   ├── components/
-│   │   ├── layout/                # Page（毛玻璃导航 + 大标题）、TabBar（首页/明细/＋/报销/统计）
+│   │   ├── layout/                # Page（毛玻璃导航 + 大标题）、TabBar（首页/明细/＋/报销/设置：桌面 GlassLens 液态透镜，手机 CSS 轻量滑动药丸）
+│   │   ├── liquid-glass/          # 上游 MIT bilalgursen/liquid-glass：glass-button / glass-lens / glass-tabs /
+│   │   │                          # glass-layer / engine / dom-snapshot / index / LICENSE（registry 原样文件）
 │   │   ├── ui/                    # Sheet（Portal 到 body）/ Toast / Confirm / Segmented /
 │   │   │                          # SwipeableRow / ProgressRing / ProgressBar / EmptyState / Switch
 │   │   │                          # PixelToggle/（PixelToggle.tsx · PixelToggleEngine.js · motion-runtime.ts · PixelToggleEngine.d.ts）
@@ -182,20 +185,24 @@ qing-ledger/
 - 浅色：背景 `#F2F2F7` / 卡片 `#FFFFFF`；深色：背景 `#000000` / 卡片 `#1C1C1E`
 - 分割线 `rgba(60,60,67,0.29)`（深色 `rgba(84,84,88,0.65)`）
 - 圆角：卡片 18px · 按钮 12px · 弹窗 24px；阴影分 card / float / hero 三档
-- 导航栏 44px 毛玻璃 + 32px 大标题随滚动收缩；底部为 62px 悬浮液态玻璃胶囊导航（四段 GlassTabs + 居中「+」）
-- 居中「+」采用上游 `bilalgursen/liquid-glass` 的 `GlassButton`（MIT，WebGL2 液态玻璃）：tinted 蓝玻璃、悬停膨胀、按压生长、按住拖拽拉伸回弹；不支持 WebGL2 时回退为纯色圆按钮
-- 底部导航选中态为可点击 / 横向拖拽的液态玻璃透镜：滑动时放大并轻微弯折经过的图标与文字，路由切换 / 键盘操作仍由真实链接承载
+- 导航栏 44px 毛玻璃 + 32px 大标题随滚动收缩；底部悬浮导航为 52px 高液态玻璃胶囊轨道（左右留边 12px，底边距 = 8px + Home Indicator 安全区，整体 5 列栅格：首页 / 明细 / 居中「+」/ 报销 / 设置）
+- 底部导航双模式（按 `(hover: none), (pointer: coarse)` 自动切换）：
+  - **桌面端（精细指针）**：上游 `bilalgursen/liquid-glass` 的 `GlassTabs`（MIT）视觉 + `GlassLens`（WebGL2）液态透镜——浅色轨道 `rgba(0,0,0,0.055)` + 白色选中药丸，深色轨道 `rgba(255,255,255,0.09)` + `#404040` 选中药丸，轨道 40px 毛玻璃；居中「+」为上游 `GlassButton`（tinted 蓝玻璃，支持悬停膨胀 / 按压生长 / 拖拽回弹，WebGL2 不可用时回退纯色圆按钮）
+  - **手机端（触屏轻量模式）**：不挂载 `GlassLens` / `GlassButton`，不加载液态玻璃引擎 chunk，底栏零 `backdrop-filter`；轨道为 `#ebebef`（深色 `#1e1e20`）不透明浅灰胶囊 + 细微上下高光渐变，选中块为 `transform: translate3d()` 滑动的白色 / 深灰渐变小药丸（280ms ease，纯合成器线程），中央「+」为纯 CSS 蓝玻璃球；四 Tab 仍是 `首页 / 明细 / 报销 / 设置`，图标、字号、5 列栅格、选中 / 未选文字色与桌面一致
+  - 两种模式都由真实 `<a role="tab" aria-selected>` + roving `tabIndex` 承载路由、键盘方向键 / Home / End 与 `aria-selected`；未选文字 `#737373` / 深色 `#a3a3a3`，选中文字 `#171717` / 深色 `#ffffff`
 - 最大宽度 430px，桌面端居中模拟手机预览
 - Spring 动画、按钮按压缩放、触控区域 ≥ 44px、支持 `prefers-reduced-motion`
+- **移动端流畅度策略**：手机轻量导航零 WebGL、零 `backdrop-filter`；滚动后的顶栏与粘性日期头改为纯色不透明背景；关闭整页 `route-fade` / `content-rise` 动画，切 Tab 不再整页大图层重绘；Recharts 图表在触屏端直接渲染最终图形，不做 500ms 路径补间；液态玻璃引擎只在桌面端预取，手机端延后到启动界面淡出后再预取其余页面
 
 ## 💡 实现说明
 
 - **余额不落库**：账户余额由 `初始余额 + 全部流水` 实时推导（`utils/balance.ts`），增删改交易永不失同步；报销到账的垫付在流水处理完成后把金额加回到 `receiveAccountId` 账户
 - **垫付模型**：垫付 = 支出交易上的可选 `advance` 字段（`{ status: 'pending' | 'reimbursed', receivedAt?, receiveAccountId?, batchId? }`），普通个人支出不带该字段；待报销 → 已到账，不设中间状态，不做部分到账
 - **弹窗不依赖 AnimatePresence**：底部弹窗 / 确认框 / Toast 采用「延迟卸载」确定性方案，避免退场动画不解析导致透明遮罩挡住页面；Sheet 通过 Portal 挂到 body，避免被导航栏层级遮挡
-- **液态玻璃底部切换**：`components/ui/GlassTabs.tsx` 用 rAF 弹簧驱动透镜位置；底层图标/文字在透镜区域用 CSS mask 镂空，透镜内渲染同一套内容的放大折射副本，随滑动速度横向拉伸，避免重影并保留真实 `<Link>` 的点击与键盘可访问性
-- **启动加载界面与首屏优化**：`index.html` 内联全屏双焦点呼吸点阵加载画面（Canvas 2D 按 DPR 绘制，18px 步长 12px 圆点铺满整个视口，随屏幕宽高动态生成，焦点移动范围与影响半径随屏幕放大；标题居中浮在点阵上并带底色光晕，约 3 秒后淡出；深色模式同结构适配、`prefers-reduced-motion` 保留静态首帧、离屏暂停计时），先于 React 主包绘制，覆盖 iOS 主屏幕 App 启动到挂载之间的空白；`public/splash/` 提供 12 种 iPhone 尺寸的浅/深色全屏点阵 `apple-touch-startup-image` 启动图。首屏主包拆分出 `GlassButton`（WebGL 引擎）与二级页面 / 记一笔面板，在启动画面期间空闲预取；Service Worker 延后到启动画面淡出后注册；首屏前先读取本地主题，避免深色模式闪白
-- **居中「+」GlassButton**：上游 `components/liquid-glass/`（`glass-button.tsx`、`glass-layer.tsx`、`engine.ts`、`dom-snapshot.ts`、`LICENSE`）由 registry 原样引入，通过 `@/components/liquid-glass` 导出 `GlassButton`；需要 React 19（`GlassLayer` 使用 `<style href precedence>`）。`material="tinted"` 取宿主 `bg-[#0066FF]` 绘制蓝玻璃，自绘高光/折射/按压弹簧与 `--glass-bend`，并自动接管拖拽回弹
+- **液态玻璃底部导航（上游实现）**：旧自定义 `src/components/ui/GlassTabs.tsx` 已移除；`src/components/liquid-glass/` 保留上游 MIT 文件与 `LICENSE`，其中 `glass-lens.tsx`（WebGL2 液态透镜）、`glass-tabs.tsx`（官方 `GlassTabs` 分段控件）按 `liquidglass.onemorethink.dev/r/tabs.json` 最新 registry 原样复制，`index.ts` 导出 `GlassButton` / `GlassLens` / `GlassTabs`；本地使用自定义 `<a role="tab">` 标记以保留路由与居中「+」空格（官方 "Your own markup" 用法），轨道样式为 `index.css` 中的 `.nav-glass-track` / `.nav-glass-highlight` / `.nav-glass-tab`，`data-glass-moving` 期间隐藏静态高亮、由透镜接管。手机端 `TabBar` 改走 `.nav-speed-pill` / `.tab-plus-css` 纯 CSS 轻量模式，`useCoarsePointer` 判断主指针类型，桌面访问仍保留完整上游液态透镜
+- **启动加载界面与首屏优化**：`index.html` 内联全屏双焦点呼吸点阵加载画面（Canvas 2D 按 DPR 绘制，3x 屏上限 2x，18px 步长 12px 圆点铺满整个视口，随屏幕宽高动态生成，焦点移动范围与影响半径随屏幕放大；标题居中浮在点阵上并带底色光晕，约 3 秒后淡出；深色模式同结构适配、`prefers-reduced-motion` 保留静态首帧、离屏暂停计时），先于 React 主包绘制，覆盖 iOS 主屏幕 App 启动到挂载之间的空白；`public/splash/` 提供 12 种 iPhone 尺寸的浅/深色全屏点阵 `apple-touch-startup-image` 启动图。首屏主包拆分出 `GlassButton`（WebGL 引擎）与二级页面 / 记一笔面板：桌面端在启动画面期间空闲预取；手机端跳过液态玻璃引擎，并把其余页面预取延后到启动界面淡出后（约 3.2s）再执行，避免首屏点阵动画被大 chunk 解析抢帧；Service Worker 延后到启动画面淡出后注册；首屏前先读取本地主题，避免深色模式闪白
+- **居中「+」GlassButton**：上游 `components/liquid-glass/`（`glass-button.tsx`、`glass-lens.tsx`、`glass-tabs.tsx`、`glass-layer.tsx`、`engine.ts`、`dom-snapshot.ts`、`LICENSE`）由 registry 原样引入，通过 `@/components/liquid-glass` 导出 `GlassButton` / `GlassLens` / `GlassTabs`；需要 React 19（`GlassLayer` 使用 `<style href precedence>`）与 `@ui-sdk/core@0.1.0-beta.13` / `@ui-sdk/react@0.1.0-beta.13`。`material="tinted"` 取宿主 `bg-[#0066FF]` 绘制蓝玻璃，自绘高光/折射/按压弹簧与 `--glass-bend`，并自动接管拖拽回弹
+- **移动端性能优化**：手机端 `TabBar` 不挂载 `GlassLens` / `GlassButton`（实测不请求 `glass-*` chunk），底栏 / 顶栏 / 粘性日期头 / 主卡装饰 / Toast / 确认弹窗全部移除 `backdrop-filter`；桌面端 `TabBar` 的 `<nav>` 标记 `data-glass-skip`，GlassLens 做环境反射快照时跳过整条底栏（含 GlassButton 的 WebGL 画布），减少切 Tab 首帧的 DOM 截图与纹理上传开销；`PixelToggle` 与启动点阵画布在 3x 屏上把 DPR 上限设为 2（片元着色 / Canvas 像素量约降 2.25 倍，像素风格无明显损失）；全屏预览外圈阴影在手机端关闭
 - **导出 CSV 带 BOM**：Excel 直接打开中文不乱码
 - **数字键盘表达式**：支持 `12.5+3-1` 形式，保存时求值，两位小数封顶
 - **PixelToggle 渲染与生命周期**：`PixelToggleEngine.js` 用单个 WebGL2 不透明全屏着色器绘制背景椭圆渐变、轨道 / 玻璃圆角矩形 SDF、折射采样、磨砂与像素粒子，光带由独立物理状态机驱动（点击 900ms ease-out cubic 逆时针绕行、拖动即时跟随）；256×256 Alpha 遮罩承载月亮 / 太阳像素。Canvas 2D 回退在 WebGL2 不可用或 `webglcontextlost` 时接管并在恢复后切回。`motion-runtime.ts` 负责可访问性（`role="switch"` / `aria-checked` / 键盘 / 焦点环）、指针捕获与触摸、惰性 Web Audio、`ResizeObserver`、静止停 RAF、页面隐藏落位、多实例与卸载清理；React / Vue / Svelte / Solid / Preact / Vanilla 入口共享同一核心

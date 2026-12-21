@@ -41,7 +41,7 @@ export function ToastHost() {
     >
       {rendered && (
         <div className="toast-pill pointer-events-auto" role="status" aria-live="polite">
-          <div className="no-select flex items-center gap-2 rounded-full bg-[#1C1C1E]/95 px-4 py-2 text-[14px] text-white shadow-lg backdrop-blur-md">
+          <div className="no-select flex items-center gap-2 rounded-full bg-[#1C1C1E]/95 px-4 py-2 text-[14px] text-white shadow-lg">
             {rendered.type === 'warn' ? (
               <AlertTriangle className="h-4 w-4 shrink-0 text-ios-orange" />
             ) : (

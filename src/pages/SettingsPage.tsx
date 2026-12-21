@@ -86,7 +86,7 @@ export function SettingsPage() {
         : '未使用';
 
   return (
-    <Page title="设置" large back>
+    <Page title="设置" large tabPadding>
       <div className="space-y-5 px-4">
         {/* 外观：像素日夜开关（尺寸随卡片宽度等比缩放） */}
         <Section title="外观">

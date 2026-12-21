@@ -263,7 +263,7 @@ export function mountPixelToggle(
     if (destroyed) return;
     const rect = root.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    engine.resize(rect.width, rect.height, win.devicePixelRatio || 1);
+    engine.resize(rect.width, rect.height, Math.min(win.devicePixelRatio || 1, 2));
   };
 
   // --- Pointer input -------------------------------------------------------

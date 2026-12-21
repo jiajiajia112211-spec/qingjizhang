@@ -39,7 +39,7 @@ export function TransactionList({
           <header
             className={
               stickyHeaders
-                ? 'sticky top-[calc(var(--safe-top)+44px)] z-20 -mx-4 flex items-baseline justify-between bg-ios-bg/90 px-5 py-1.5 backdrop-blur-md dark:bg-ios-darkbg/85'
+                ? 'list-sticky-header sticky top-[calc(var(--safe-top)+44px)] z-20 -mx-4 flex items-baseline justify-between px-5 py-1.5'
                 : 'flex items-baseline justify-between px-5 pb-1.5 pt-3'
             }
           >

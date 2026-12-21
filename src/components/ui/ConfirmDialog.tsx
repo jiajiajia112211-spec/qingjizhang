@@ -76,7 +76,7 @@ function Card({
   onClose: () => void;
 }) {
   return (
-    <div className="confirm-card relative w-full max-w-[270px] overflow-hidden rounded-sheet bg-white/95 text-center backdrop-blur-xl dark:bg-[#2C2C2E]/95">
+    <div className="confirm-card relative w-full max-w-[270px] overflow-hidden rounded-sheet bg-white/95 text-center dark:bg-[#2C2C2E]/95">
       <div className="px-4 pb-4 pt-5">
         <h3 className="text-[17px] font-semibold text-ios-label dark:text-white">{title}</h3>
         {message && (

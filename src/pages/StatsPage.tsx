@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { startOfMonth, subMonths, addMonths, format } from 'date-fns';
 import {
@@ -38,6 +38,20 @@ export function StatsPage() {
   const currency = useStore((s) => s.settings.currency);
   const isDark = useIsDark();
 
+  // 触屏 / 移动端关闭 Recharts 的逐帧路径补间，直接渲染最终图形，避免进入统计页时掉帧
+  const [chartMotion, setChartMotion] = useState(
+    () =>
+      typeof window === 'undefined' ||
+      !window.matchMedia('(hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)').matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)');
+    const sync = () => setChartMotion(!mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
+
   const [month, setMonth] = useState(() => startOfMonth(new Date()));
   const [trendRange, setTrendRange] = useState<'6' | '12'>('6');
   const [catType, setCatType] = useState<'expense' | 'income'>('expense');
@@ -76,7 +90,7 @@ export function StatsPage() {
   const cardBg = isDark ? 'rgba(44,44,46,0.96)' : 'rgba(255,255,255,0.96)';
 
   return (
-    <Page title="统计" large tabPadding>
+    <Page title="统计" large back>
       <div className="space-y-3.5 px-4">
         {/* 月份切换 */}
         <div className="flex items-center justify-between rounded-card bg-white px-2 py-1 shadow-card dark:bg-ios-darkcard">
@@ -198,6 +212,7 @@ export function StatsPage() {
                   fill="url(#gIncome)"
                   dot={false}
                   activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
+                  isAnimationActive={chartMotion}
                   animationDuration={500}
                   animationEasing="ease-out"
                 />
@@ -210,6 +225,7 @@ export function StatsPage() {
                   fill="url(#gExpense)"
                   dot={false}
                   activeDot={{ r: 4, strokeWidth: 2, stroke: '#fff' }}
+                  isAnimationActive={chartMotion}
                   animationDuration={500}
                   animationEasing="ease-out"
                 />
@@ -252,6 +268,7 @@ export function StatsPage() {
                       outerRadius="94%"
                       paddingAngle={2}
                       strokeWidth={0}
+                      isAnimationActive={chartMotion}
                       animationDuration={500}
                       animationEasing="ease-out"
                     >

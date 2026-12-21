@@ -32,7 +32,7 @@ const AddTransactionSheet = lazy(() =>
   })),
 );
 
-const TAB_PATHS = ['/', '/transactions', '/reimburse', '/stats'];
+const TAB_PATHS = ['/', '/transactions', '/reimburse', '/settings'];
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -50,11 +50,15 @@ export default function App() {
     window.dispatchEvent(new Event('app-ready'));
   }, []);
 
-  // 启动界面停留的约 3 秒内空闲预取其余页面与记账面板，首屏主包更小、后续切换仍然秒开
+  // 启动界面停留的约 3 秒内空闲预取其余页面与记账面板，首屏主包更小、后续切换仍然秒开。
+  // 手机端「轻量导航」不加载液态玻璃引擎；预取延后到启动界面淡出后再执行，避免首屏点阵动画被大 chunk 解析抢帧。
   useEffect(() => {
     let idleId = 0;
     let timerId = 0;
     let cancelled = false;
+    const coarse =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(hover: none), (pointer: coarse)').matches;
     const prefetch = () => {
       if (cancelled) return;
       void import('./pages/TransactionsPage');
@@ -65,14 +69,24 @@ export default function App() {
       void import('./pages/SettingsPage');
       void import('./pages/AboutPage');
       void import('./components/tx/AddTransactionSheet');
-      // 居中「+」的 WebGL 液态玻璃引擎体积较大，拆出主包后在启动界面期间加载
-      void import('@/components/liquid-glass');
+      // 仅在桌面端预取 WebGL 液态玻璃引擎；手机端轻量导航不会用到
+      if (!coarse) void import('@/components/liquid-glass');
     };
     const win = window as IdleWindow;
-    if (typeof win.requestIdleCallback === 'function') {
-      idleId = win.requestIdleCallback(prefetch, { timeout: 900 });
+    const scheduleIdle = () => {
+      if (cancelled) return;
+      timerId = 0;
+      if (typeof win.requestIdleCallback === 'function') {
+        idleId = win.requestIdleCallback(prefetch, { timeout: coarse ? 1200 : 900 });
+      } else {
+        timerId = window.setTimeout(prefetch, coarse ? 400 : 260);
+      }
+    };
+    if (coarse) {
+      // 启动界面约 3s + 淡出 0.46s，之后再空闲预取
+      timerId = window.setTimeout(scheduleIdle, 3200);
     } else {
-      timerId = window.setTimeout(prefetch, 260);
+      scheduleIdle();
     }
     return () => {
       cancelled = true;
@@ -84,7 +98,7 @@ export default function App() {
   return (
     // 桌面端 430px 居中模拟手机预览；移动端铺满。
     // key 变化触发路由级淡入，页面内部内容由 Page 的 content-rise 承载位移。
-    <div className="relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip bg-ios-bg text-ios-label shadow-[0_0_60px_rgba(0,0,0,0.10)] dark:bg-ios-darkbg dark:text-white">
+    <div className="app-shell relative mx-auto min-h-[100dvh] w-full max-w-[430px] overflow-x-clip bg-ios-bg text-ios-label dark:bg-ios-darkbg dark:text-white">
       <div key={location.pathname} className="route-fade">
         <Suspense fallback={null}>
           <Routes location={location}>

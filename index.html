@@ -291,7 +291,7 @@
           ampBX = Math.max(70, centerX - Math.min(reach * 0.36, centerX * 0.4));
           ampBY = Math.max(95, centerY - Math.min(reach * 0.32, centerY * 0.4));
 
-          dpr = Math.min(window.devicePixelRatio || 1, 3);
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
           canvas.width = Math.max(1, Math.round(w * dpr));
           canvas.height = Math.max(1, Math.round(h * dpr));
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -428,7 +428,7 @@
         function onResize() {
           var w = window.innerWidth || docEl.clientWidth || 390;
           var h = window.innerHeight || docEl.clientHeight || 844;
-          var nextDpr = Math.min(window.devicePixelRatio || 1, 3);
+          var nextDpr = Math.min(window.devicePixelRatio || 1, 2);
           if (w === viewW && h === viewH && nextDpr === dpr) return;
           rebuild(w, h);
           drawFrame(reduced ? 0 : animMs);

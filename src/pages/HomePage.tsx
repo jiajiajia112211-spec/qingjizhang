@@ -7,7 +7,6 @@ import {
   ArrowUpRight,
   ChevronRight,
   HandCoins,
-  Settings,
   Target,
   Wallet,
 } from 'lucide-react';
@@ -80,20 +79,7 @@ export function HomePage() {
   };
 
   return (
-    <Page
-      title="轻记账"
-      large
-      tabPadding
-      right={
-        <button
-          className="flex h-11 w-11 items-center justify-center rounded-full text-ios-label transition active:scale-95 active:opacity-60 dark:text-white"
-          onClick={() => navigate('/settings')}
-          aria-label="设置"
-        >
-          <Settings className="h-[20px] w-[20px]" strokeWidth={2} />
-        </button>
-      }
-    >
+    <Page title="轻记账" large tabPadding>
       <div className="space-y-3.5 px-4">
         {/* ===== 本月概览（品牌渐变主卡） ===== */}
         <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3898FF] via-[#1E74F0] to-[#4E46D8] p-5 text-white shadow-hero">
@@ -106,10 +92,11 @@ export function HomePage() {
                 本月结余 · {now.getFullYear()}年{now.getMonth() + 1}月
               </span>
               <button
-                className="flex items-center gap-0.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur active:opacity-70"
+                className="relative flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-[12px] font-medium text-white after:absolute after:-inset-1.5 after:content-[''] active:opacity-70"
                 onClick={() => navigate('/stats')}
+                aria-label="查看统计"
               >
-                统计 <ChevronRight className="h-3 w-3" />
+                统计 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
@@ -118,7 +105,7 @@ export function HomePage() {
             </p>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-2xl bg-white/[0.13] px-3 py-2 backdrop-blur-sm">
+              <div className="rounded-2xl bg-white/[0.13] px-3 py-2">
                 <p className="flex items-center gap-1 text-[11px] text-white/70">
                   <ArrowDownLeft className="h-3 w-3" /> 本月收入
                 </p>
@@ -126,7 +113,7 @@ export function HomePage() {
                   +{formatMoney(stats.income, currency)}
                 </p>
               </div>
-              <div className="rounded-2xl bg-white/[0.13] px-3 py-2 backdrop-blur-sm">
+              <div className="rounded-2xl bg-white/[0.13] px-3 py-2">
                 <p className="flex items-center gap-1 text-[11px] text-white/70">
                   <ArrowUpRight className="h-3 w-3" /> 本月支出
                 </p>

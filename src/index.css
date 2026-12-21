@@ -8,8 +8,8 @@
      组件只引用变量，方便桌面或自动化环境中模拟真机安全区。 */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* 底部悬浮导航（62px）+ 8px 下边距 + 14px 中央按钮上探 + 16px 呼吸间距 */
-  --tabbar-clearance: calc(100px + var(--safe-bottom));
+  /* 底部悬浮导航（52px）+ 8px 下边距 + 12px 中央按钮上探 + 预留呼吸间距 */
+  --tabbar-clearance: calc(92px + var(--safe-bottom));
   /* 多选操作条停在中央「+」按钮上方，保留 12px 间距，不与按钮/导航重叠 */
   --selection-bar-bottom: calc(96px + var(--safe-bottom));
   /* 底部弹窗最大高度：不超过 92dvh，同时给灵动岛/状态栏留出安全距离 */
@@ -36,7 +36,6 @@ body {
   overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 .dark body {
@@ -76,6 +75,36 @@ select,
 .scroll-contain {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+/* 桌面端手机预览外圈阴影；真实手机全屏时去掉，减少一整屏边缘阴影合成 */
+.app-shell {
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.1);
+}
+@media (max-width: 430px), (hover: none), (pointer: coarse) {
+  .app-shell {
+    box-shadow: none;
+  }
+}
+
+/* 滚动后的固定顶栏：桌面保留毛玻璃，触屏/移动端改为近乎不透明纯色，避免滚动时逐帧做背景模糊 */
+.page-header-scrolled {
+  background-color: rgba(242, 242, 247, 0.92);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+}
+.dark .page-header-scrolled {
+  background-color: rgba(0, 0, 0, 0.86);
+}
+
+/* 明细页粘性日期头：触屏/移动端同样使用纯色背景，避免多段模糊层随滚动合成 */
+.list-sticky-header {
+  background-color: rgba(242, 242, 247, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.dark .list-sticky-header {
+  background-color: rgba(0, 0, 0, 0.9);
 }
 
 /* ===== 底部弹窗：CSS 过渡驱动（合成器线程），iOS sheet 同款曲线 ===== */
@@ -215,239 +244,159 @@ input[type='date'] {
   scroll-snap-align: start;
 }
 
-/* ===== 底部悬浮液态玻璃导航（GlassTabs） ===== */
-.glass-tabs-track {
-  --track-w: 100%;
-  --track-h: 62px;
-  --lens-w: 0px;
-  --lens-c: 0px;
-  --lens-l: -999px;
-  position: relative;
-  width: 100%;
-  height: 62px;
-  border-radius: 999px;
-  overflow: hidden;
-  isolation: isolate;
-  touch-action: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.46) 52%,
-    rgba(255, 255, 255, 0.6) 100%
-  );
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
+/* ===== 底部液态玻璃导航（上游 GlassTabs 视觉 + GlassLens 透镜） ===== */
+.nav-glass-track {
+  background: rgba(0, 0, 0, 0.055);
+  -webkit-backdrop-filter: blur(40px) saturate(150%);
+  backdrop-filter: blur(40px) saturate(150%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.56),
-    0 16px 34px -14px rgba(15, 23, 42, 0.42),
-    0 4px 12px rgba(15, 23, 42, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35),
+    0 12px 30px -12px rgba(15, 23, 42, 0.32),
+    0 3px 10px rgba(15, 23, 42, 0.08);
 }
-
-.dark .glass-tabs-track {
-  background: linear-gradient(
-    180deg,
-    rgba(74, 74, 80, 0.66) 0%,
-    rgba(36, 36, 40, 0.58) 55%,
-    rgba(52, 52, 58, 0.66) 100%
-  );
+.dark .nav-glass-track {
+  background: rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 18px 38px -14px rgba(0, 0, 0, 0.82),
-    0 4px 14px rgba(0, 0, 0, 0.46);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 14px 32px -12px rgba(0, 0, 0, 0.75),
+    0 3px 12px rgba(0, 0, 0, 0.4);
 }
-
-/* 底层图标/文字：选中透镜所在区域被镂空，防止放大副本与底层重影 */
-.glass-tabs-visual {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  pointer-events: none;
+.nav-glass-highlight {
+  background-color: #ffffff;
 }
-
-.glass-tabs-track[data-ready='true'] .glass-tabs-visual {
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    #000 0,
-    #000 calc(var(--lens-l) - 1px),
-    rgba(0, 0, 0, 0.3) calc(var(--lens-l) + 2px),
-    transparent calc(var(--lens-l) + 5px),
-    transparent calc(var(--lens-l) + var(--lens-w) - 5px),
-    rgba(0, 0, 0, 0.3) calc(var(--lens-l) + var(--lens-w) - 2px),
-    #000 calc(var(--lens-l) + var(--lens-w) + 1px),
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    #000 0,
-    #000 calc(var(--lens-l) - 1px),
-    rgba(0, 0, 0, 0.3) calc(var(--lens-l) + 2px),
-    transparent calc(var(--lens-l) + 5px),
-    transparent calc(var(--lens-l) + var(--lens-w) - 5px),
-    rgba(0, 0, 0, 0.3) calc(var(--lens-l) + var(--lens-w) - 2px),
-    #000 calc(var(--lens-l) + var(--lens-w) + 1px),
-    #000 100%
-  );
+.dark .nav-glass-highlight {
+  background-color: #404040;
 }
-
-.glass-tab-face {
-  width: 100%;
-  height: 100%;
-  min-width: 0;
+.nav-glass-tab {
+  color: #737373;
+  transition: color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
-
-/* 液态玻璃透镜本体：边缘高光 + 内阴影 + 折射放大内容 */
-.glass-tabs-lens {
-  position: absolute;
-  top: 7px;
-  left: 0;
-  z-index: 10;
-  height: 48px;
-  width: 0;
-  border-radius: 999px;
-  overflow: hidden;
-  pointer-events: none;
+.nav-glass-tab:hover {
+  color: #171717;
+}
+.nav-glass-tab[aria-selected='true'] {
+  color: #171717;
+}
+.dark .nav-glass-tab {
+  color: #a3a3a3;
+}
+.dark .nav-glass-tab:hover {
+  color: #ffffff;
+}
+.dark .nav-glass-tab[aria-selected='true'] {
+  color: #ffffff;
+}
+[data-glass-moving] .nav-glass-tab {
+  transition: none;
+}
+[data-glass-moving] .nav-glass-highlight {
   opacity: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.44) 48%,
-    rgba(255, 255, 255, 0.6) 100%
-  );
-  -webkit-backdrop-filter: blur(4px) saturate(180%) brightness(1.04);
-  backdrop-filter: blur(4px) saturate(180%) brightness(1.04);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.78),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.5),
-    inset 0 6px 10px -6px rgba(255, 255, 255, 0.95),
-    0 5px 12px -3px rgba(0, 80, 190, 0.32),
-    0 1px 4px rgba(15, 23, 42, 0.12);
-  transition: box-shadow 180ms ease;
-  will-change: transform;
 }
-
-.dark .glass-tabs-lens {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(255, 255, 255, 0.08) 48%,
-    rgba(255, 255, 255, 0.14) 100%
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
-    inset 0 -2px 4px rgba(255, 255, 255, 0.06),
-    0 6px 16px -4px rgba(0, 0, 0, 0.72);
+[data-glass-traveling] .nav-glass-tab[aria-selected='true'] {
+  color: #737373;
 }
-
-.glass-tabs-track[data-dragging='true'] .glass-tabs-lens {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.86),
-    inset 0 -2px 3px rgba(255, 255, 255, 0.55),
-    0 7px 18px -3px rgba(0, 105, 255, 0.46),
-    0 2px 6px rgba(15, 23, 42, 0.15);
+.dark [data-glass-traveling] .nav-glass-tab[aria-selected='true'] {
+  color: #a3a3a3;
 }
-
-.dark .glass-tabs-track[data-dragging='true'] .glass-tabs-lens {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.62),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.26),
-    0 8px 20px -4px rgba(0, 0, 0, 0.8),
-    0 0 18px -2px rgba(10, 132, 255, 0.36);
-}
-
-.glass-tabs-lens-inner {
+/* 手机轻量导航：选中药丸只用 transform 滑动（合成器线程，0 JS / 0 WebGL）；中央「+」为纯 CSS 蓝玻璃 */
+.nav-speed-pill {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  width: var(--track-w);
-  height: var(--track-h);
-  display: grid;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.12),
+    0 5px 12px -5px rgba(15, 23, 42, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -0.5px 0 rgba(15, 23, 42, 0.06);
+  transition: transform 280ms cubic-bezier(0.22, 0.9, 0.28, 1);
   pointer-events: none;
   will-change: transform;
-  filter: saturate(1.06) contrast(1.02);
 }
-
-/* 镜片顶部弧形高光与底部蓝色反光 */
-.glass-tabs-lens::before {
+.dark .nav-speed-pill {
+  background: linear-gradient(180deg, #4a4a4c 0%, #38383a 100%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 6px 14px -6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.28);
+}
+.nav-speed-pill::after {
   content: '';
   position: absolute;
-  inset: 0;
-  z-index: 3;
+  inset: 1px;
   border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      120% 100% at 28% 0%,
-      rgba(255, 255, 255, 0.95) 0%,
-      rgba(255, 255, 255, 0.25) 28%,
-      rgba(255, 255, 255, 0) 55%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.38) 0%,
-      rgba(255, 255, 255, 0) 36%,
-      rgba(255, 255, 255, 0) 64%,
-      rgba(118, 196, 255, 0.22) 100%
-    );
-  mix-blend-mode: screen;
-}
-
-.glass-tabs-lens::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  left: 12%;
-  right: 12%;
-  z-index: 4;
-  height: 1px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0),
-    rgba(255, 255, 255, 0.95) 28%,
-    rgba(255, 255, 255, 0.95) 72%,
-    rgba(255, 255, 255, 0)
-  );
-}
-
-.dark .glass-tabs-lens::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 58%);
   opacity: 0.55;
+  pointer-events: none;
 }
-
-/* 可交互链接层：透明覆盖，负责点击与键盘焦点 */
-.glass-tabs-links {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  touch-action: none;
+.dark .nav-speed-pill::after {
+  opacity: 0.16;
 }
-
-.glass-tabs-links a {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  color: transparent;
+.tab-plus-css {
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0) 44%),
+    linear-gradient(180deg, #1a8cff 0%, #0066ff 56%, #0052d9 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.18),
+    0 8px 22px -6px rgba(0, 102, 255, 0.55),
+    0 2px 6px rgba(15, 23, 42, 0.2);
   -webkit-tap-highlight-color: transparent;
 }
 
-.glass-tabs-links a:focus-visible {
-  outline: 2px solid rgba(0, 122, 255, 0.72);
-  outline-offset: -7px;
-  border-radius: 999px;
+/* 触屏 / 手机轻量导航（v1.2 性能模式）：
+   1) 不挂载 GlassLens / GlassButton，不加载 WebGL 引擎与相关 chunk；
+   2) 底栏、滚动顶栏、粘性日期头全部取消 backdrop-filter，改纯色 / 半透明合成层；
+   3) 路由整页淡入与整页位移在手机上关闭，切 Tab 直接绘制，选中药丸只做 transform 滑动；
+   4) Recharts 图表由 JS 直接渲染最终图形。 */
+@media (hover: none), (pointer: coarse) {
+  .nav-glass-track {
+    background-color: #ebebef;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(255, 255, 255, 0) 48%,
+      rgba(15, 23, 42, 0.04) 100%
+    );
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dark .nav-glass-track {
+    background-color: #1e1e20;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0) 46%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
+  }
+  .page-header-scrolled {
+    background-color: #f2f2f7;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dark .page-header-scrolled {
+    background-color: #000;
+  }
+  .list-sticky-header {
+    background-color: #f2f2f7;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dark .list-sticky-header {
+    background-color: #000;
+  }
+  .route-fade,
+  .content-rise {
+    animation: none;
+  }
 }
-
-/* 中央「记一笔」按钮视觉由上游 GlassButton / GlassLayer 负责，此处不再自定义。 */
 
 /* 尊重系统「减弱动态效果」 */
 @media (prefers-reduced-motion: reduce) {
