@@ -1,13 +1,20 @@
-import { NavLink } from 'react-router-dom';
-import { ChartPie, House, Plus, ReceiptText, Settings } from 'lucide-react';
+import { lazy, Suspense } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ChartPie, HandCoins, House, Plus, ReceiptText } from 'lucide-react';
 import { useUIStore } from '../../store/useUIStore';
+import { GlassTabs } from '../ui/GlassTabs';
+
+// WebGL 液态玻璃引擎体积较大，拆成独立 chunk：先显示轻量蓝圆按钮，加载完成后无缝替换。
+// 启动加载界面展示期间 App 会预取该 chunk，用户看到界面时通常已是 GlassButton。
+const GlassButton = lazy(() =>
+  import('@/components/liquid-glass').then((m) => ({ default: m.GlassButton })),
+);
 
 const TABS = [
   { to: '/', icon: House, label: '首页' },
   { to: '/transactions', icon: ReceiptText, label: '明细' },
-  null, // 中间为悬浮 "+" 记账按钮
+  { to: '/reimburse', icon: HandCoins, label: '报销' },
   { to: '/stats', icon: ChartPie, label: '统计' },
-  { to: '/settings', icon: Settings, label: '设置' },
 ] as const;
 
 function haptic() {
@@ -19,71 +26,49 @@ function haptic() {
 }
 
 /**
- * 底部 Tab Bar：52px 内容 + 底部安全区，毛玻璃背景，中央渐变 "+"。
+ * 底部悬浮液态玻璃导航栏：四段 GlassTabs + 居中「记一笔」按钮。
  * 仅在四个 Tab 页面渲染（由 App 控制）。
  */
 export function TabBar() {
   const openAdd = useUIStore((s) => s.openAdd);
+  const { pathname } = useLocation();
+
+  const handleAdd = () => {
+    haptic();
+    openAdd();
+  };
 
   return (
-    <nav className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2">
-      {/* 中央 "+" 悬浮按钮：按压反馈走 CSS transform（合成器） */}
-      <button
-        aria-label="记一笔"
-        className="absolute -top-[19px] left-1/2 z-10 flex h-[56px] w-[56px] -translate-x-1/2 items-center justify-center rounded-full border-[5px] border-ios-bg bg-gradient-to-br from-[#38A2FF] via-[#0A84FF] to-[#0057D9] text-white shadow-float transition-transform duration-150 ease-out active:scale-90 dark:border-ios-darkbg"
-        onClick={() => {
-          haptic();
-          openAdd();
-        }}
-      >
-        <Plus className="h-7 w-7" strokeWidth={2.5} />
-      </button>
+    <nav
+      aria-label="主导航"
+      className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 px-3 pb-[calc(8px+var(--safe-bottom))]"
+    >
+      <div className="relative select-none">
+        {/* 中央「记一笔」悬浮按钮：上游 GlassButton（tinted 蓝玻璃，按压膨胀/回弹） */}
+        <Suspense
+          fallback={
+            <button
+              type="button"
+              aria-label="记一笔"
+              onClick={handleAdd}
+              className="absolute -top-[14px] left-1/2 z-30 flex h-[54px] w-[54px] -translate-x-1/2 items-center justify-center rounded-full bg-[#0066FF] text-white shadow-float"
+            >
+              <Plus className="h-[25px] w-[25px]" strokeWidth={2.5} />
+            </button>
+          }
+        >
+          <GlassButton
+            aria-label="记一笔"
+            material="tinted"
+            size="lg"
+            className="absolute -top-[14px] left-1/2 z-30 !h-[54px] !w-[54px] -translate-x-1/2 !px-0 rounded-full bg-[#0066FF] text-white shadow-float"
+            onClick={handleAdd}
+          >
+            <Plus className="!h-[25px] !w-[25px]" strokeWidth={2.5} />
+          </GlassButton>
+        </Suspense>
 
-      <div className="border-t-[0.5px] border-ios-separator bg-white/85 backdrop-blur-2xl dark:border-ios-darkseparator dark:bg-[#1C1C1E]/85">
-        {/* 安全区 padding 加在 52px 内容之外：独立模式（添加到主屏幕）下
-            Home 指示条占据底部安全区，若 padding 挤占内部空间，图标与文字会被裁切 */}
-        <div className="pb-safe">
-          <div className="flex h-[52px] items-stretch">
-            {TABS.map((tab, i) =>
-              tab === null ? (
-                <div key={i} className="flex-1" />
-              ) : (
-                <NavLink
-                  key={tab.to}
-                  to={tab.to}
-                  onClick={haptic}
-                  className={({ isActive }) =>
-                    `no-select flex flex-1 flex-col items-center justify-center gap-[2px] transition-opacity active:opacity-50 ${
-                      isActive ? 'text-ios-blue' : 'text-ios-secondary dark:text-[#98989F]'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span
-                        className={`flex h-[27px] w-[46px] items-center justify-center rounded-full transition-colors ${
-                          isActive ? 'bg-ios-blue/[0.11] dark:bg-ios-blue/[0.18]' : ''
-                        }`}
-                      >
-                        <tab.icon
-                          className="h-[21px] w-[21px]"
-                          strokeWidth={isActive ? 2.3 : 1.9}
-                        />
-                      </span>
-                      <span
-                        className={`text-[10px] leading-[12px] ${
-                          isActive ? 'font-semibold' : 'font-medium'
-                        }`}
-                      >
-                        {tab.label}
-                      </span>
-                    </>
-                  )}
-                </NavLink>
-              ),
-            )}
-          </div>
-        </div>
+        <GlassTabs items={TABS} value={pathname} centerGap ariaLabel="页面切换" />
       </div>
     </nav>
   );

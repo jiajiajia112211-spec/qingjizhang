@@ -35,7 +35,7 @@ export function ToastHost() {
     /* 外层负责居中定位，内层为 CSS 过渡 */
     <div
       aria-hidden={!toast}
-      className={`pointer-events-none fixed left-1/2 top-[calc(env(safe-area-inset-top)+10px)] z-[70] flex w-full max-w-[430px] -translate-x-1/2 justify-center ${
+      className={`pointer-events-none fixed left-1/2 top-[calc(var(--safe-top)+10px)] z-[70] flex w-full max-w-[430px] -translate-x-1/2 justify-center ${
         shown && toast ? 'toast-show' : ''
       }`}
     >

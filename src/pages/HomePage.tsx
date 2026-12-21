@@ -6,6 +6,8 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   ChevronRight,
+  HandCoins,
+  Settings,
   Target,
   Wallet,
 } from 'lucide-react';
@@ -19,6 +21,7 @@ import { accountBalances } from '../utils/balance';
 import { formatMoney, formatMoneyShort } from '../utils/format';
 import { budgetColor, budgetStatus } from '../utils/budget';
 import { groupByDay, monthStats, sortTxnsDesc } from '../utils/tx';
+import { advanceSummary, personalTransactions } from '../utils/advance';
 import { CategoryIcon } from '../constants/icons';
 import type { Transaction } from '../types';
 
@@ -41,8 +44,11 @@ export function HomePage() {
   const budget = useStore((s) => s.budget);
   const currency = useStore((s) => s.settings.currency);
 
-  const stats = useMemo(() => monthStats(transactions, startOfMonth(new Date())), [transactions]);
-  const recent = useMemo(() => sortTxnsDesc(transactions).slice(0, 6), [transactions]);
+  // 个人账本不含公司垫付；垫付与到账单独在「报销」页统计
+  const personal = useMemo(() => personalTransactions(transactions), [transactions]);
+  const advance = useMemo(() => advanceSummary(transactions), [transactions]);
+  const stats = useMemo(() => monthStats(personal, startOfMonth(new Date())), [personal]);
+  const recent = useMemo(() => sortTxnsDesc(personal).slice(0, 6), [personal]);
   const recentGroups = useMemo(() => groupByDay(recent), [recent]);
 
   const balances = useMemo(
@@ -74,7 +80,20 @@ export function HomePage() {
   };
 
   return (
-    <Page title="轻记账" large tabPadding>
+    <Page
+      title="轻记账"
+      large
+      tabPadding
+      right={
+        <button
+          className="flex h-11 w-11 items-center justify-center rounded-full text-ios-label transition active:scale-95 active:opacity-60 dark:text-white"
+          onClick={() => navigate('/settings')}
+          aria-label="设置"
+        >
+          <Settings className="h-[20px] w-[20px]" strokeWidth={2} />
+        </button>
+      }
+    >
       <div className="space-y-3.5 px-4">
         {/* ===== 本月概览（品牌渐变主卡） ===== */}
         <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#3898FF] via-[#1E74F0] to-[#4E46D8] p-5 text-white shadow-hero">
@@ -159,6 +178,30 @@ export function HomePage() {
             </button>
           ))}
         </section>
+
+        {/* ===== 待报销入口（仅在有出差垫付时显示） ===== */}
+        {advance.pendingCount > 0 && (
+          <button
+            className="flex w-full items-center gap-3 rounded-card bg-white px-4 py-3 text-left shadow-card transition active:scale-[0.99] dark:bg-ios-darkcard"
+            onClick={() => navigate('/reimburse')}
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ios-orange/10 text-ios-orange dark:bg-ios-orange/20">
+              <HandCoins className="h-[18px] w-[18px]" strokeWidth={2.1} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-medium text-ios-label dark:text-white">
+                待报销
+              </span>
+              <span className="mt-0.5 block text-[11px] text-ios-secondary">
+                {advance.pendingCount} 笔公司垫付 · 点击查看
+              </span>
+            </span>
+            <span className="shrink-0 text-[16px] font-semibold tabular-nums text-ios-label dark:text-white">
+              {formatMoney(advance.pendingTotal, currency)}
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-ios-tertiary" />
+          </button>
+        )}
 
         {/* ===== 预算 ===== */}
         <button
@@ -282,11 +325,17 @@ export function HomePage() {
 
         {/* ===== 最近交易 ===== */}
         <section>
-          {transactions.length === 0 ? (
+          {personal.length === 0 ? (
             <EmptyState
               icon={Wallet}
-              title="还没有账目"
-              subtitle="点击下方「+」记下第一笔，一切从这里开始"
+              title={
+                transactions.length > 0 ? '还没有个人收支记录' : '还没有账目'
+              }
+              subtitle={
+                transactions.length > personal.length
+                  ? '出差垫付已单独记录在「报销」页'
+                  : '点击下方「+」记下第一笔，一切从这里开始'
+              }
               action={{ label: '记一笔', onClick: () => openAdd() }}
             />
           ) : (

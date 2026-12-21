@@ -42,8 +42,8 @@ export function Page({ title, large, back, right, tabPadding, children }: PagePr
     <div
       className={
         tabPadding
-          ? 'pb-[calc(74px+env(safe-area-inset-bottom))]'
-          : 'pb-[calc(28px+env(safe-area-inset-bottom))]'
+          ? 'pb-[var(--tabbar-clearance)]'
+          : 'pb-[calc(28px+var(--safe-bottom))]'
       }
     >
       {/* 固定导航栏 */}
@@ -74,7 +74,7 @@ export function Page({ title, large, back, right, tabPadding, children }: PagePr
       </header>
 
       {/* 内容：顶部让出导航栏高度 */}
-      <div className="content-rise pt-[calc(env(safe-area-inset-top)+44px)]">
+      <div className="content-rise pt-[calc(var(--safe-top)+44px)]">
         {large && (
           <h1 className="px-5 pb-2 pt-1 text-[32px] font-bold leading-tight tracking-[-0.025em] text-ios-label dark:text-white">
             {title}

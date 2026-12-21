@@ -4,6 +4,9 @@ import type { Account, Category } from '../types';
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'food', name: '餐饮', type: 'expense', color: '#FF9500', icon: 'food' },
   { id: 'transport', name: '交通', type: 'expense', color: '#007AFF', icon: 'transport' },
+  { id: 'trip-taxi', name: '出差打车', type: 'expense', color: '#FF9500', icon: 'taxi' },
+  { id: 'trip-hotel', name: '出差住宿', type: 'expense', color: '#5E5CE6', icon: 'hotel' },
+  { id: 'trip-train', name: '出差高铁', type: 'expense', color: '#30B0C7', icon: 'train' },
   { id: 'shopping', name: '购物', type: 'expense', color: '#FF2D55', icon: 'shopping' },
   { id: 'housing', name: '居住', type: 'expense', color: '#5856D6', icon: 'housing' },
   { id: 'fun', name: '娱乐', type: 'expense', color: '#AF52DE', icon: 'fun' },
@@ -17,6 +20,23 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'parttime', name: '兼职', type: 'income', color: '#5856D6', icon: 'parttime' },
   { id: 'other-inc', name: '其他收入', type: 'income', color: '#8E8E93', icon: 'other' },
 ];
+
+/**
+ * 合并预置分类：补齐新版本新增的预置分类（出差打车 / 住宿 / 高铁），
+ * 并按预置顺序排列，用于旧版本地数据与旧备份导入的兼容。
+ */
+export function mergeDefaultCategories(list: Category[]): Category[] {
+  const map = new Map(list.map((c) => [c.id, c]));
+  for (const d of DEFAULT_CATEGORIES) {
+    if (!map.has(d.id)) map.set(d.id, d);
+  }
+  const order = DEFAULT_CATEGORIES.map((c) => c.id);
+  const rank = (id: string) => {
+    const i = order.indexOf(id);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+  return [...map.values()].sort((a, b) => rank(a.id) - rank(b.id));
+}
 
 /** 预置账户：现金、银行卡、支付宝、微信、信用卡 */
 export const DEFAULT_ACCOUNTS: Account[] = [

@@ -32,7 +32,7 @@ export function AccountSelectSheet({
         <h3 className="px-5 pb-2 text-center text-[17px] font-semibold text-ios-label dark:text-white">
           选择账户
         </h3>
-        <div className="px-3 pb-4">
+        <div className="scroll-contain max-h-[55dvh] overflow-y-auto px-3 pb-4">
           {accounts.map((a) => {
             const disabled = a.id === disabledId;
             const active = a.id === selectedId;

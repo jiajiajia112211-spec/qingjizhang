@@ -1,7 +1,8 @@
 import { format } from 'date-fns';
 import type { Budget, Category, Transaction } from '../types';
+import { isAdvanceTx } from './advance';
 
-/** 某月某分类的支出总额 */
+/** 某月某分类的支出总额（不含公司垫付） */
 export function categorySpend(
   txns: Transaction[],
   categoryId: string,
@@ -10,19 +11,24 @@ export function categorySpend(
   const prefix = format(month, 'yyyy-MM');
   let sum = 0;
   for (const t of txns) {
-    if (t.type === 'expense' && t.categoryId === categoryId && t.date.startsWith(prefix)) {
+    if (
+      t.type === 'expense' &&
+      !isAdvanceTx(t) &&
+      t.categoryId === categoryId &&
+      t.date.startsWith(prefix)
+    ) {
       sum += t.amount;
     }
   }
   return sum;
 }
 
-/** 某月总支出 */
+/** 某月总支出（不含公司垫付） */
 export function totalSpend(txns: Transaction[], month: Date): number {
   const prefix = format(month, 'yyyy-MM');
   let sum = 0;
   for (const t of txns) {
-    if (t.type === 'expense' && t.date.startsWith(prefix)) sum += t.amount;
+    if (t.type === 'expense' && !isAdvanceTx(t) && t.date.startsWith(prefix)) sum += t.amount;
   }
   return sum;
 }
@@ -52,10 +58,11 @@ export function budgetColor(status: BudgetStatus): string {
 export function budgetWarning(
   txns: Transaction[],
   budget: Budget,
-  tx: Pick<Transaction, 'type' | 'categoryId' | 'date'>,
+  tx: Pick<Transaction, 'type' | 'categoryId' | 'date'> & { advance?: Transaction['advance'] },
   categories: Category[],
 ): string | null {
-  if (tx.type !== 'expense' || !tx.categoryId) return null;
+  // 公司垫付不占用个人预算，不触发超支提醒
+  if (tx.type !== 'expense' || !tx.categoryId || tx.advance) return null;
   const month = new Date(tx.date + 'T00:00:00');
 
   const catLimit = budget.categoryBudgets[tx.categoryId] ?? 0;

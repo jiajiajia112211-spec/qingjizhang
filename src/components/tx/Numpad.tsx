@@ -40,7 +40,7 @@ export function Numpad({ expr, onChange, onSave, saveDisabled, saveLabel = 'ä¿å
   };
 
   return (
-    <div className="no-select grid grid-cols-4 gap-2 p-3 pb-safe">
+    <div className="no-select grid grid-cols-4 gap-2 p-3 pb-[calc(12px+var(--safe-bottom))]">
       {KEYS.flat().map((key) => {
         if (key === 'SAVE') {
           return (

@@ -1,8 +1,10 @@
 import {
   Banknote,
+  BedDouble,
   BookOpen,
   Briefcase,
   Car,
+  CarTaxiFront,
   CircleDollarSign,
   CircleEllipsis,
   CreditCard,
@@ -13,6 +15,7 @@ import {
   ShoppingBag,
   Smartphone,
   Stethoscope,
+  TrainFront,
   TrendingUp,
   UtensilsCrossed,
   Wallet,
@@ -24,6 +27,9 @@ const ICON_MAP: Record<string, LucideIcon> = {
   // 支出分类
   food: UtensilsCrossed,
   transport: Car,
+  taxi: CarTaxiFront,
+  hotel: BedDouble,
+  train: TrainFront,
   shopping: ShoppingBag,
   housing: Wallet,
   fun: Gamepad2,

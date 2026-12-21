@@ -8,6 +8,7 @@ import { CategoryIcon } from '../constants/icons';
 import { useStore } from '../store/useStore';
 import { useUIStore } from '../store/useUIStore';
 import { accountBalances } from '../utils/balance';
+import { isReimbursedAdvance } from '../utils/advance';
 import { formatMoney } from '../utils/format';
 import { ACCOUNT_PRESETS } from '../constants/categories';
 import type { Account } from '../types';
@@ -221,11 +222,21 @@ function AccountFormSheet({
         (t) => t.accountId === account.id || t.toAccountId === account.id,
       ).length
     : 0;
+  // 仅作为「到账账户」关联的已到账垫付：删除账户后回到待报销，不删除记录
+  const receivedCount = account
+    ? transactions.filter(
+        (t) =>
+          isReimbursedAdvance(t) &&
+          t.advance.receiveAccountId === account.id &&
+          t.accountId !== account.id &&
+          t.toAccountId !== account.id,
+      ).length
+    : 0;
 
   return (
     <>
-      <Sheet open={open} onClose={onClose} className="max-h-[90vh]">
-        <div className="flex max-h-[90vh] flex-col">
+      <Sheet open={open} onClose={onClose} className="max-h-[var(--sheet-max-h-tall)]">
+        <div className="flex max-h-[var(--sheet-max-h-tall)] flex-col">
           <div className="relative flex items-center justify-center px-4 pb-3">
             <h3 className="text-[17px] font-semibold text-ios-label dark:text-white">
               {account ? '编辑账户' : '新增账户'}
@@ -302,7 +313,7 @@ function AccountFormSheet({
             )}
           </div>
 
-          <div className="flex gap-3 p-4 pt-3">
+          <div className="flex gap-3 px-4 pb-[calc(16px+var(--safe-bottom))] pt-3">
             <button
               className="h-11 flex-1 rounded-btn bg-black/[0.06] text-[16px] font-semibold text-ios-label active:opacity-60 dark:bg-white/[0.1] dark:text-white"
               onClick={onClose}
@@ -323,8 +334,17 @@ function AccountFormSheet({
         open={confirmDelete}
         title={`删除「${account?.name ?? ''}」？`}
         message={
-          relatedCount > 0
-            ? `该账户下的 ${relatedCount} 笔交易将一并删除，且无法撤销。`
+          relatedCount > 0 || receivedCount > 0
+            ? [
+                relatedCount > 0
+                  ? `该账户下的 ${relatedCount} 笔交易将一并删除，且无法撤销。`
+                  : '',
+                receivedCount > 0
+                  ? `${relatedCount > 0 ? '另外' : '有'} ${receivedCount} 笔已到账垫付以该账户作为到账账户，删除后将回到「待报销」。`
+                  : '',
+              ]
+                .filter(Boolean)
+                .join(' ')
             : '删除后无法撤销。'
         }
         confirmText="删除"

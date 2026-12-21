@@ -7,6 +7,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F2F7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,9 +17,572 @@
     <meta name="description" content="轻记账 —— 简洁优雅的 iOS 风格记账 PWA，纯前端、离线可用。" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <!-- iOS 主屏幕 App 启动图：在 WebKit 还没绘制 HTML 前就显示静态点阵首帧，消除白屏等待 -->
+    <link rel="apple-touch-startup-image" href="./splash/launch-320x568@2x-light.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-320x568@2x-dark.png" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-375x667@2x-light.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-375x667@2x-dark.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-375x812@3x-light.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-375x812@3x-dark.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-390x844@3x-light.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-390x844@3x-dark.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-393x852@3x-light.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-393x852@3x-dark.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-402x874@3x-light.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-402x874@3x-dark.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-414x896@2x-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-414x896@2x-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-414x896@3x-light.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-414x896@3x-dark.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-420x912@3x-light.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-420x912@3x-dark.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-428x926@3x-light.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-428x926@3x-dark.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-430x932@3x-light.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-430x932@3x-dark.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-440x956@3x-light.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./splash/launch-440x956@3x-dark.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" />
     <title>轻记账 · iOS 风格记账</title>
+
+    <!-- 首屏立即应用深色模式，避免 React 挂载前闪白；并锁定启动期间的页面滚动 -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var dark = false;
+        try {
+          var raw = localStorage.getItem('qing-ledger');
+          var theme = '';
+          if (raw) {
+            var data = JSON.parse(raw);
+            theme = data && data.state && data.state.settings && data.state.settings.theme;
+          }
+          if (theme === 'dark') dark = true;
+          else if (theme !== 'light') {
+            dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          }
+        } catch (e) {
+          dark = false;
+        }
+        if (dark) root.classList.add('dark');
+        root.classList.add('boot-loading');
+      })();
+    </script>
+
+    <!-- 启动加载界面（内联 CSS，不依赖 JS bundle / 外部资源即可首帧绘制） -->
+    <style id="boot-splash-style">
+      html {
+        background: #ffffff;
+      }
+      html.dark {
+        background: #000000;
+      }
+      html.boot-loading,
+      html.boot-loading body {
+        overflow: hidden !important;
+        height: 100%;
+        overscroll-behavior: none;
+      }
+
+      #boot-splash {
+        --boot-bg: #ffffff;
+        --boot-title: #a1a1aa;
+        --boot-dot: #a1a1aa;
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: var(--boot-bg);
+        color: var(--boot-title);
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter,
+          'PingFang SC', 'Helvetica Neue', 'Microsoft YaHei', sans-serif;
+        visibility: hidden;
+        opacity: 1;
+        transition: opacity 0.42s ease, visibility 0s linear 0.42s;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #boot-splash.is-ready {
+        visibility: visible;
+        transition: opacity 0.42s ease, visibility 0s linear 0s;
+      }
+      #boot-splash.is-leaving {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.42s ease, visibility 0s linear 0.42s;
+      }
+      .dark #boot-splash {
+        --boot-bg: #000000;
+        --boot-title: #8e8e93;
+        --boot-dot: #8e8e93;
+      }
+      #boot-splash,
+      #boot-splash *,
+      #boot-splash *::before,
+      #boot-splash *::after {
+        box-sizing: border-box;
+      }
+
+      /* 全屏点阵：Canvas 2D 铺满整个视口，标题只是浮在点阵之上的一层轻量状态标签 */
+      .boot-grid {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        pointer-events: none;
+      }
+      .boot-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 6px 14px;
+        flex: none;
+      }
+      /* 标题周围的柔和底色光晕：压淡背后经过的点，保证文字清晰，不出现卡片边界 */
+      .boot-head::before {
+        content: '';
+        position: absolute;
+        inset: -22px -44px;
+        z-index: -1;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          var(--boot-bg) 0%,
+          var(--boot-bg) 42%,
+          transparent 76%
+        );
+      }
+      .boot-title {
+        margin: 0;
+        padding-left: 4px;
+        font-size: 15px;
+        line-height: 20px;
+        font-weight: 400;
+        letter-spacing: 0.3px;
+        color: var(--boot-title);
+        white-space: nowrap;
+      }
+      .boot-pulse {
+        width: 4px;
+        height: 4px;
+        flex: none;
+        border-radius: 50%;
+        background: var(--boot-dot);
+        opacity: 1;
+        animation: boot-breathe 1.5s ease-in-out infinite;
+      }
+      @keyframes boot-breathe {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      #boot-splash.is-paused .boot-pulse {
+        animation-play-state: paused;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .boot-pulse {
+          animation: none;
+          opacity: 0.8;
+        }
+        #boot-splash,
+        #boot-splash.is-ready,
+        #boot-splash.is-leaving {
+          transition: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
+    <!-- 启动加载界面：内联 DOM + 脚本，先于 React 主包绘制，覆盖 WebKit 启动到 React 挂载之间的空白 -->
+    <div id="boot-splash" role="status" aria-live="polite" aria-label="正在打开轻记账">
+      <canvas class="boot-grid" id="boot-grid" aria-hidden="true"></canvas>
+      <div class="boot-head">
+        <span class="boot-title">正在打开轻记账</span>
+        <span class="boot-pulse" aria-hidden="true"></span>
+      </div>
+    </div>
+    <script id="boot-splash-script">
+      (function () {
+        'use strict';
+        var splash = document.getElementById('boot-splash');
+        if (!splash) return;
+        var docEl = document.documentElement;
+        var canvas = document.getElementById('boot-grid');
+        var ctx = canvas.getContext('2d');
+
+        var STEP = 18;
+        var DOT_SIZE = 12;
+        var BASE_SCALE = 0.333;
+        var ACTIVE_SCALE = 0.65;
+        var BASE_RADIUS = (DOT_SIZE * BASE_SCALE) / 2;
+        var THRESHOLD = 0.01;
+        var MIN_REACH = 110;
+        var MAX_REACH = 240;
+        var REACH_RATIO = 0.32;
+        var SHOW_MS = 3000;
+        var HARD_LIMIT_MS = 8000;
+        var FADE_MS = 460;
+        var TWO_PI = Math.PI * 2;
+        var CLEAR_HALF = 6;
+
+        var reduced = !!(
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+        var dark = docEl.classList.contains('dark');
+        // 浅色严格使用提示词 RGB；深色模式做同结构适配
+        var BASE = dark ? [44, 44, 46] : [228, 228, 231];
+        var ACTIVE = dark ? [142, 142, 147] : [152, 152, 152];
+        var BASE_CSS = 'rgb(' + BASE[0] + ',' + BASE[1] + ',' + BASE[2] + ')';
+
+        var COLS = 0;
+        var ROWS = 0;
+        var COUNT = 0;
+        var viewW = 0;
+        var viewH = 0;
+        var dpr = 1;
+        var centerX = 0;
+        var centerY = 0;
+        var startX = 0;
+        var startY = 0;
+        var reach = MIN_REACH;
+        var ampAX = 90;
+        var ampAY = 70;
+        var ampBX = 70;
+        var ampBY = 95;
+        var xs = new Float32Array(0);
+        var ys = new Float32Array(0);
+        var lastI = new Float32Array(0);
+        var stamps = new Int32Array(0);
+        var candList = [];
+        var prevActive = [];
+        var currActive = [];
+        var frameId = 0;
+
+        // 按视口重新铺设整屏点阵：固定 18px 步长与 12px 圆点，边缘一直铺到视口外一点点
+        function rebuild(w, h) {
+          viewW = w;
+          viewH = h;
+          centerX = w / 2;
+          centerY = h / 2;
+          COLS = Math.max(1, Math.ceil(w / STEP) + 1);
+          ROWS = Math.max(1, Math.ceil(h / STEP) + 1);
+          COUNT = COLS * ROWS;
+          startX = (w - (COLS - 1) * STEP) / 2;
+          startY = (h - (ROWS - 1) * STEP) / 2;
+
+          // 焦点影响半径随短边放大，移动范围几乎横跨整个视口，让全屏点阵都被扫到
+          reach = Math.max(MIN_REACH, Math.min(MAX_REACH, Math.min(w, h) * REACH_RATIO));
+          ampAX = Math.max(90, centerX - Math.min(reach * 0.28, centerX * 0.35));
+          ampAY = Math.max(70, centerY - Math.min(reach * 0.28, centerY * 0.35));
+          ampBX = Math.max(70, centerX - Math.min(reach * 0.36, centerX * 0.4));
+          ampBY = Math.max(95, centerY - Math.min(reach * 0.32, centerY * 0.4));
+
+          dpr = Math.min(window.devicePixelRatio || 1, 3);
+          canvas.width = Math.max(1, Math.round(w * dpr));
+          canvas.height = Math.max(1, Math.round(h * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          xs = new Float32Array(COUNT);
+          ys = new Float32Array(COUNT);
+          lastI = new Float32Array(COUNT);
+          stamps = new Int32Array(COUNT);
+          candList = [];
+          prevActive = [];
+          currActive = [];
+          frameId = 0;
+
+          // 底图只画一次基础点：之后每帧只重绘活跃区域附近发生变化的点
+          ctx.beginPath();
+          for (var r = 0; r < ROWS; r++) {
+            var top = startY + r * STEP;
+            for (var c = 0; c < COLS; c++) {
+              var i = r * COLS + c;
+              var left = startX + c * STEP;
+              xs[i] = left - centerX;
+              ys[i] = top - centerY;
+              ctx.moveTo(left + BASE_RADIUS, top);
+              ctx.arc(left, top, BASE_RADIUS, 0, TWO_PI);
+            }
+          }
+          ctx.fillStyle = BASE_CSS;
+          ctx.fill();
+        }
+
+        function applyDot(index, intensity) {
+          var x = centerX + xs[index];
+          var y = centerY + ys[index];
+          // 点与点间隔 18px，单个点最大直径 7.8px：清空 12×12 不会碰到相邻点
+          ctx.clearRect(x - CLEAR_HALF, y - CLEAR_HALF, CLEAR_HALF * 2, CLEAR_HALF * 2);
+          if (intensity > THRESHOLD) {
+            var scale = BASE_SCALE + (ACTIVE_SCALE - BASE_SCALE) * intensity;
+            var r = Math.round(BASE[0] + (ACTIVE[0] - BASE[0]) * intensity);
+            var g = Math.round(BASE[1] + (ACTIVE[1] - BASE[1]) * intensity);
+            var b = Math.round(BASE[2] + (ACTIVE[2] - BASE[2]) * intensity);
+            ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')';
+            ctx.beginPath();
+            ctx.arc(x, y, (DOT_SIZE * scale) / 2, 0, TWO_PI);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = BASE_CSS;
+            ctx.beginPath();
+            ctx.arc(x, y, BASE_RADIUS, 0, TWO_PI);
+            ctx.fill();
+          }
+        }
+
+        // 只收集焦点半径覆盖到的格子，避免每帧遍历整屏几千个点
+        function collectCandidates(cx, cy) {
+          var c0 = Math.ceil((cx - reach + centerX - startX) / STEP);
+          var c1 = Math.floor((cx + reach + centerX - startX) / STEP);
+          var r0 = Math.ceil((cy - reach + centerY - startY) / STEP);
+          var r1 = Math.floor((cy + reach + centerY - startY) / STEP);
+          if (c0 < 0) c0 = 0;
+          if (r0 < 0) r0 = 0;
+          if (c1 >= COLS) c1 = COLS - 1;
+          if (r1 >= ROWS) r1 = ROWS - 1;
+          for (var r = r0; r <= r1; r++) {
+            var rowBase = r * COLS;
+            for (var c = c0; c <= c1; c++) {
+              var idx = rowBase + c;
+              if (stamps[idx] !== frameId) {
+                stamps[idx] = frameId;
+                candList.push(idx);
+              }
+            }
+          }
+        }
+
+        // 逐帧公式：timestamp 以毫秒计，t = timestamp * 0.0012
+        function drawFrame(ms) {
+          var t = ms * 0.0012;
+          // 全屏构图：调整初始相位让首帧两团活跃点分别位于左上与右下，动画时对角穿行整屏
+          var ax = Math.sin(t * 0.7 + 0.65) * ampAX;
+          var ay = Math.cos(t * 1.1) * ampAY;
+          var bx = Math.sin(t * -1.2 - 0.95) * ampBX;
+          var by = Math.cos(t * 0.8 + 2.6) * ampBY;
+          var weightB = (Math.sin(t * 0.35) + 1) / 2;
+
+          frameId++;
+          if (frameId > 2000000000) {
+            stamps.fill(0);
+            frameId = 1;
+          }
+          candList.length = 0;
+          currActive.length = 0;
+          collectCandidates(ax, ay);
+          collectCandidates(bx, by);
+
+          for (var k = 0; k < candList.length; k++) {
+            var idx = candList[k];
+            var x = xs[idx];
+            var y = ys[idx];
+            var dx = x - ax;
+            var dy = y - ay;
+            var da = Math.sqrt(dx * dx + dy * dy);
+            var intensity = da < reach ? Math.pow(1 - da / reach, 1.4) : 0;
+
+            dx = x - bx;
+            dy = y - by;
+            var db = Math.sqrt(dx * dx + dy * dy);
+            if (db < reach) {
+              intensity += Math.pow(1 - db / reach, 1.4) * weightB;
+            }
+            if (intensity > 1) intensity = 1;
+
+            var state = intensity > THRESHOLD ? intensity : 0;
+            if (state !== lastI[idx]) {
+              lastI[idx] = state;
+              applyDot(idx, state);
+            }
+            if (state > 0) currActive.push(idx);
+          }
+
+          // 上一帧活跃、这一帧已经离开两个焦点范围的点恢复基础样式
+          for (var p = 0; p < prevActive.length; p++) {
+            var old = prevActive[p];
+            if (stamps[old] !== frameId && lastI[old] !== 0) {
+              lastI[old] = 0;
+              applyDot(old, 0);
+            }
+          }
+          var swap = prevActive;
+          prevActive = currActive;
+          currActive = swap;
+        }
+
+        function onResize() {
+          var w = window.innerWidth || docEl.clientWidth || 390;
+          var h = window.innerHeight || docEl.clientHeight || 844;
+          var nextDpr = Math.min(window.devicePixelRatio || 1, 3);
+          if (w === viewW && h === viewH && nextDpr === dpr) return;
+          rebuild(w, h);
+          drawFrame(reduced ? 0 : animMs);
+        }
+
+        var visible = !document.hidden;
+        var finished = false;
+        var rafId = 0;
+        var lastTs = 0;
+        var animMs = 0;
+        var checkTimer = 0;
+        var removeTimer = 0;
+        var elapsedMs = 0;
+        var resumedAt = visible ? performance.now() : 0;
+
+        function elapsedNow() {
+          return elapsedMs + (visible && resumedAt ? performance.now() - resumedAt : 0);
+        }
+        function appReady() {
+          return !!(window.__APP_READY__ || window.__BOOT_APP_READY__);
+        }
+
+        function loop(ts) {
+          rafId = 0;
+          if (!visible || finished) return;
+          if (!lastTs) lastTs = ts;
+          var delta = ts - lastTs;
+          if (delta < 0) delta = 0;
+          if (delta > 100) delta = 100;
+          lastTs = ts;
+          animMs += delta;
+          drawFrame(animMs);
+          rafId = window.requestAnimationFrame(loop);
+        }
+        function startRaf() {
+          if (reduced || rafId || finished || !visible) return;
+          lastTs = 0;
+          rafId = window.requestAnimationFrame(loop);
+        }
+        function stopRaf() {
+          if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+          lastTs = 0;
+        }
+
+        function scheduleCheck() {
+          if (finished || !visible) return;
+          if (checkTimer) {
+            window.clearTimeout(checkTimer);
+            checkTimer = 0;
+          }
+          var elapsed = elapsedNow();
+          if (elapsed < SHOW_MS) {
+            checkTimer = window.setTimeout(scheduleCheck, Math.max(16, SHOW_MS - elapsed + 20));
+            return;
+          }
+          if (appReady() || elapsed >= HARD_LIMIT_MS) {
+            finish();
+            return;
+          }
+          // 3s 已到但 React 尚未挂载完成：等到 app-ready，兜底 8s
+          checkTimer = window.setTimeout(scheduleCheck, 120);
+        }
+
+        function onAppReady() {
+          if (finished) return;
+          if (elapsedNow() >= SHOW_MS) scheduleCheck();
+        }
+
+        function pause() {
+          if (!visible || finished) return;
+          elapsedMs = elapsedNow();
+          resumedAt = 0;
+          visible = false;
+          stopRaf();
+          if (checkTimer) {
+            window.clearTimeout(checkTimer);
+            checkTimer = 0;
+          }
+          splash.classList.add('is-paused');
+        }
+
+        function resume() {
+          if (visible || finished) return;
+          visible = true;
+          resumedAt = performance.now();
+          splash.classList.remove('is-paused');
+          startRaf();
+          scheduleCheck();
+        }
+
+        function onVisibilityChange() {
+          if (document.hidden) pause();
+          else resume();
+        }
+
+        function finish() {
+          if (finished) return;
+          finished = true;
+          if (checkTimer) {
+            window.clearTimeout(checkTimer);
+            checkTimer = 0;
+          }
+          stopRaf();
+          window.removeEventListener('resize', onResize);
+          window.removeEventListener('orientationchange', onResize);
+          if (window.visualViewport) {
+            window.visualViewport.removeEventListener('resize', onResize);
+          }
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          window.removeEventListener('app-ready', onAppReady);
+
+          splash.classList.remove('is-paused');
+          splash.classList.add('is-leaving');
+          splash.setAttribute('aria-hidden', 'true');
+          splash.removeAttribute('role');
+
+          var remove = function () {
+            removeTimer = 0;
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+            docEl.classList.remove('boot-loading');
+            window.__BOOT_SPLASH_DONE__ = true;
+            var ev;
+            try {
+              ev = new Event('boot-splash-done');
+            } catch (e) {
+              ev = document.createEvent('Event');
+              ev.initEvent('boot-splash-done', true, true);
+            }
+            window.dispatchEvent(ev);
+          };
+          if (reduced) remove();
+          else removeTimer = window.setTimeout(remove, FADE_MS);
+        }
+
+        // onResize 内会先铺满整屏点阵并同步绘制首帧，再显示，避免半成品闪烁
+        onResize();
+        if (!visible) splash.classList.add('is-paused');
+        splash.classList.add('is-ready');
+
+        window.addEventListener('resize', onResize, { passive: true });
+        window.addEventListener('orientationchange', onResize, { passive: true });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', onResize, { passive: true });
+        }
+        document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener('app-ready', onAppReady);
+
+        startRaf();
+        scheduleCheck();
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

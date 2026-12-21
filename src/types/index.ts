@@ -3,6 +3,20 @@
 export type TxType = 'expense' | 'income' | 'transfer';
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+/** 公司垫付状态：待报销 / 已到账 */
+export type AdvanceStatus = 'pending' | 'reimbursed';
+
+/** 出差垫付 / 报销信息；仅支出类型使用，无此字段即普通个人支出 */
+export interface AdvanceInfo {
+  status: AdvanceStatus;
+  /** 报销到账日期 yyyy-MM-dd（仅已到账） */
+  receivedAt?: string;
+  /** 报销款进入的账户 id（仅已到账） */
+  receiveAccountId?: string;
+  /** 同一批次到账的批次 id，用于整批撤销 */
+  batchId?: string;
+}
+
 /** 分类（预置在常量中，存入 store 以便未来扩展自定义分类） */
 export interface Category {
   id: string;
@@ -41,6 +55,8 @@ export interface Transaction {
   tags: string[];
   /** 创建时间戳，用于同日排序 */
   createdAt: number;
+  /** 公司垫付信息：待报销 / 已到账；不参与个人支出统计与预算 */
+  advance?: AdvanceInfo;
 }
 
 export interface Budget {

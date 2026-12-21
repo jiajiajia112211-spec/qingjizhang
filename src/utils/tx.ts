@@ -2,6 +2,7 @@ import { format, startOfMonth, subMonths } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import type { Account, Category, Transaction, TxFilter, TxType } from '../types';
 import { evalExpr } from './format';
+import { isAdvanceTx } from './advance';
 
 /** 按日期倒序（同日按创建时间倒序） */
 export function sortTxnsDesc(txns: Transaction[]): Transaction[] {
@@ -39,7 +40,8 @@ export function groupByDay(txns: Transaction[]): DayGroup[] {
       groups.push(g);
     }
     g.items.push(t);
-    if (t.type === 'expense') g.expense += t.amount;
+    // 公司垫付属于应收款，不计入个人日支出
+    if (t.type === 'expense' && !isAdvanceTx(t)) g.expense += t.amount;
     if (t.type === 'income') g.income += t.amount;
   }
   return groups;
@@ -59,7 +61,8 @@ export function monthStats(txns: Transaction[], month: Date): MonthStats {
   for (const t of txns) {
     if (!t.date.startsWith(prefix)) continue;
     if (t.type === 'income') income += t.amount;
-    else if (t.type === 'expense') expense += t.amount;
+    // 公司垫付不计入个人支出
+    else if (t.type === 'expense' && !isAdvanceTx(t)) expense += t.amount;
   }
   return { income, expense, balance: income - expense };
 }
@@ -78,7 +81,7 @@ export function categoryTotals(
   const prefix = format(month, 'yyyy-MM');
   const map = new Map<string, number>();
   for (const t of txns) {
-    if (t.type !== type || !t.date.startsWith(prefix) || !t.categoryId) continue;
+    if (t.type !== type || !t.date.startsWith(prefix) || !t.categoryId || isAdvanceTx(t)) continue;
     map.set(t.categoryId, (map.get(t.categoryId) ?? 0) + t.amount);
   }
   return [...map.entries()]

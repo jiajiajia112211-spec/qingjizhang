@@ -10,7 +10,12 @@ import type {
   Transaction,
 } from '../types';
 import { uid } from '../utils/id';
-import { DEFAULT_CATEGORIES } from '../constants/categories';
+import { DEFAULT_CATEGORIES, mergeDefaultCategories } from '../constants/categories';
+import {
+  isPendingAdvance,
+  isReimbursedAdvance,
+  normalizeAdvance,
+} from '../utils/advance';
 
 interface AppState {
   transactions: Transaction[];
@@ -21,11 +26,19 @@ interface AppState {
 
   addTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => string;
   updateTransaction: (id: string, patch: Partial<Transaction>) => void;
-  /** 删除并返回其位置索引，用于撤销恢复 */
+  /** 删除并返回其位置索引，用于撤销恢复（已报销到账的垫付不可直接删除） */
   deleteTransaction: (id: string) => DeletedItem | null;
   deleteTransactions: (ids: string[]) => DeletedItem[];
   /** 撤销删除：按原位置插回 */
   restoreTransactions: (items: DeletedItem[]) => void;
+
+  /** 批量报销到账：选中的待报销垫付标记为已到账，返回到账批次 id */
+  settleAdvance: (
+    ids: string[],
+    info: { receivedAt: string; receiveAccountId: string },
+  ) => string | null;
+  /** 撤销到账：选中的已到账垫付回到待报销（账户余额自动回落） */
+  reopenAdvance: (ids: string[]) => void;
 
   addAccount: (a: Omit<Account, 'id'>) => string;
   updateAccount: (id: string, patch: Partial<Account>) => void;
@@ -74,13 +87,26 @@ export const useStore = create<AppState>()(
 
       updateTransaction: (id, patch) =>
         set((s) => ({
-          transactions: s.transactions.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+          transactions: s.transactions.map((t) => {
+            if (t.id !== id) return t;
+            // 已报销到账的垫付已核销，只允许改备注 / 标签（金额、账户、日期等需先撤销到账）
+            if (isReimbursedAdvance(t)) {
+              return {
+                ...t,
+                ...(patch.note !== undefined ? { note: patch.note } : {}),
+                ...(patch.tags !== undefined ? { tags: patch.tags } : {}),
+              };
+            }
+            return { ...t, ...patch };
+          }),
         })),
 
       deleteTransaction: (id) => {
         const list = get().transactions;
         const index = list.findIndex((t) => t.id === id);
         if (index === -1) return null;
+        // 已到账的垫付不能直接删，需先撤销到账
+        if (isReimbursedAdvance(list[index])) return null;
         set({ transactions: list.filter((t) => t.id !== id) });
         return { tx: list[index], index };
       },
@@ -89,9 +115,12 @@ export const useStore = create<AppState>()(
         const list = get().transactions;
         const removed: DeletedItem[] = [];
         list.forEach((tx, index) => {
-          if (ids.includes(tx.id)) removed.push({ tx, index });
+          if (ids.includes(tx.id) && !isReimbursedAdvance(tx)) {
+            removed.push({ tx, index });
+          }
         });
-        set({ transactions: list.filter((t) => !ids.includes(t.id)) });
+        const removedIds = new Set(removed.map((r) => r.tx.id));
+        set({ transactions: list.filter((t) => !removedIds.has(t.id)) });
         return removed;
       },
 
@@ -104,6 +133,41 @@ export const useStore = create<AppState>()(
             .forEach(({ tx, index }) => list.splice(Math.min(index, list.length), 0, tx));
           return { transactions: list };
         }),
+
+      settleAdvance: (ids, info) => {
+        const list = get().transactions;
+        const targets = list.filter((t) => ids.includes(t.id) && isPendingAdvance(t));
+        if (targets.length === 0 || !info.receivedAt || !info.receiveAccountId) {
+          return null;
+        }
+        const batchId = uid();
+        const targetIds = new Set(targets.map((t) => t.id));
+        set((s) => ({
+          transactions: s.transactions.map((t) =>
+            targetIds.has(t.id) && t.advance
+              ? {
+                  ...t,
+                  advance: {
+                    status: 'reimbursed' as const,
+                    receivedAt: info.receivedAt,
+                    receiveAccountId: info.receiveAccountId,
+                    batchId,
+                  },
+                }
+              : t,
+          ),
+        }));
+        return batchId;
+      },
+
+      reopenAdvance: (ids) =>
+        set((s) => ({
+          transactions: s.transactions.map((t) =>
+            ids.includes(t.id) && isReimbursedAdvance(t)
+              ? { ...t, advance: { status: 'pending' as const } }
+              : t,
+          ),
+        })),
 
       addAccount: (a) => {
         const id = uid();
@@ -122,10 +186,15 @@ export const useStore = create<AppState>()(
           if (s.accounts.length <= 1) return {};
           return {
             accounts: s.accounts.filter((a) => a.id !== id),
-            // 级联删除：本账户的收支 + 转账两端任一涉及即删除
-            transactions: s.transactions.filter(
-              (t) => t.accountId !== id && t.toAccountId !== id,
-            ),
+            // 级联删除：本账户的收支 + 转账两端任一涉及即删除；
+            // 仅是以本账户作为「报销到账账户」的垫付，回到待报销状态
+            transactions: s.transactions
+              .filter((t) => t.accountId !== id && t.toAccountId !== id)
+              .map((t) =>
+                isReimbursedAdvance(t) && t.advance.receiveAccountId === id
+                  ? { ...t, advance: { status: 'pending' as const } }
+                  : t,
+              ),
           };
         }),
 
@@ -145,9 +214,9 @@ export const useStore = create<AppState>()(
 
       importData: (backup) =>
         set({
-          transactions: backup.transactions,
+          transactions: backup.transactions.map((t) => normalizeAdvance(t)),
           accounts: backup.accounts.length > 0 ? backup.accounts : INITIAL_ACCOUNTS,
-          categories: backup.categories,
+          categories: mergeDefaultCategories(backup.categories),
           budget: backup.budget,
           settings: backup.settings,
         }),
@@ -158,6 +227,27 @@ export const useStore = create<AppState>()(
       name: 'qing-ledger',
       version: 1,
       storage: createJSONStorage(() => localStorage),
+      // 合并持久化数据：兼容旧本地数据（补出差分类、规范化垫付字段），保留 store 方法
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<AppState>;
+        return {
+          ...current,
+          transactions: Array.isArray(p.transactions)
+            ? p.transactions.map((t) => normalizeAdvance(t))
+            : current.transactions,
+          accounts:
+            Array.isArray(p.accounts) && p.accounts.length > 0
+              ? p.accounts
+              : current.accounts,
+          categories: mergeDefaultCategories(
+            Array.isArray(p.categories) && p.categories.length > 0
+              ? p.categories
+              : current.categories,
+          ),
+          budget: p.budget ?? current.budget,
+          settings: { ...current.settings, ...(p.settings ?? {}) },
+        };
+      },
     },
   ),
 );

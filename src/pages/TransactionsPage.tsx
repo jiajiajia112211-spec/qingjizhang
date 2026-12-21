@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { endOfMonth, format, parseISO } from 'date-fns';
 import { ReceiptText, Search, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { Page } from '../components/layout/Page';
@@ -16,6 +16,7 @@ import {
   groupByDay,
 } from '../utils/tx';
 import { formatMoney } from '../utils/format';
+import { personalTransactions } from '../utils/advance';
 import type { DeletedItem, Transaction, TxFilter } from '../types';
 
 /** 从统计页跳转而来时，用 URL 参数初始化筛选 */
@@ -40,7 +41,10 @@ function initialFilter(params: URLSearchParams): TxFilter {
 /** 明细页：搜索 + 多维筛选 + 按日分组 + 左滑编辑删除 + 长按多选 */
 export function TransactionsPage() {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const transactions = useStore((s) => s.transactions);
+  // 明细页是个人账本：公司垫付与报销到账单独在「报销」页管理
+  const personalTxns = useMemo(() => personalTransactions(transactions), [transactions]);
   const categories = useStore((s) => s.categories);
   const accounts = useStore((s) => s.accounts);
   const currency = useStore((s) => s.settings.currency);
@@ -67,13 +71,13 @@ export function TransactionsPage() {
 
   const groups = useMemo(() => {
     const filtered = filterTransactions(
-      transactions,
+      personalTxns,
       { ...filter, keyword },
       categories,
       accounts,
     );
     return groupByDay(filtered);
-  }, [transactions, filter, keyword, categories, accounts]);
+  }, [personalTxns, filter, keyword, categories, accounts]);
 
   const totals = useMemo(() => {
     let income = 0;
@@ -193,7 +197,7 @@ export function TransactionsPage() {
       large
       tabPadding
       right={
-        transactions.length > 0 ? (
+        personalTxns.length > 0 ? (
           <button
             className="px-2 text-[15px] font-medium text-ios-blue active:opacity-60"
             onClick={() => (selectionMode ? exitSelection() : enterSelection())}
@@ -308,15 +312,19 @@ export function TransactionsPage() {
       {groups.length === 0 ? (
         <EmptyState
           icon={ReceiptText}
-          title={transactions.length === 0 ? '暂无交易记录' : '没有符合条件的交易'}
+          title={personalTxns.length === 0 ? '暂无交易记录' : '没有符合条件的交易'}
           subtitle={
-            transactions.length === 0
-              ? '从首页或底部「+」记下第一笔吧'
+            personalTxns.length === 0
+              ? transactions.length > personalTxns.length
+                ? '出差垫付已单独记录在「报销」页'
+                : '从首页或底部「+」记下第一笔吧'
               : '试试调整搜索关键词或筛选条件'
           }
           action={
-            transactions.length === 0
-              ? { label: '记一笔', onClick: () => openAdd() }
+            personalTxns.length === 0
+              ? transactions.length > personalTxns.length
+                ? { label: '查看报销', onClick: () => navigate('/reimburse') }
+                : { label: '记一笔', onClick: () => openAdd() }
               : { label: '清除筛选', onClick: clearAllFilters }
           }
         />
@@ -344,7 +352,7 @@ export function TransactionsPage() {
 
       {/* 多选删除：底部操作条 */}
       {selectionMode && (
-        <div className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 px-4">
+        <div className="fixed bottom-[var(--selection-bar-bottom)] left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 px-4">
           <button
             className="flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-[#1C1C1E] text-[15px] font-semibold text-white shadow-xl transition active:scale-[0.99] disabled:opacity-40 dark:bg-[#2C2C2E]"
             disabled={selectedIds.length === 0}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useEnterTransition } from '../../hooks/useEnterTransition';
 
 interface SheetProps {
@@ -118,7 +119,9 @@ export function Sheet({ open, onClose, children, className = '', keepMounted }: 
 
   if (!mounted) return null;
 
-  return (
+  // Portal 到 body：避免被页面内容区的 transform（入场动画）困在低层叠上下文里，
+  // 被固定导航栏盖住顶部或出现「弹窗打开时右上角按钮仍可点」的问题
+  return createPortal(
     <div
       aria-hidden={!open}
       role="dialog"
@@ -143,6 +146,7 @@ export function Sheet({ open, onClose, children, className = '', keepMounted }: 
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

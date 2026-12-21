@@ -21,6 +21,8 @@ export interface AddSheetState {
   presetType: TxType | null;
   /** 打开时预选分类（首页快捷入口） */
   presetCategoryId: string | null;
+  /** 打开时预置「公司垫付」开关（报销页 / 再记一笔） */
+  presetAdvance: boolean | null;
 }
 
 interface UIState {
@@ -30,6 +32,7 @@ interface UIState {
     editingId?: string;
     presetType?: TxType;
     categoryId?: string;
+    presetAdvance?: boolean;
   }) => void;
   closeAdd: () => void;
   showToast: (message: string, opts?: { type?: 'success' | 'warn'; action?: ToastAction }) => void;
@@ -41,6 +44,7 @@ const CLOSED: AddSheetState = {
   editingId: null,
   presetType: null,
   presetCategoryId: null,
+  presetAdvance: null,
 };
 
 /** 会话级 UI 状态（不持久化） */
@@ -54,6 +58,7 @@ export const useUIStore = create<UIState>()((set) => ({
         editingId: opts?.editingId ?? null,
         presetType: opts?.presetType ?? null,
         presetCategoryId: opts?.categoryId ?? null,
+        presetAdvance: opts?.presetAdvance ?? null,
       },
     }),
   closeAdd: () => set({ addSheet: CLOSED }),

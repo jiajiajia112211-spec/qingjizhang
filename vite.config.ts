@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { fileURLToPath, URL } from 'node:url';
 
 /**
  * base 使用相对路径 './'：配合 HashRouter，
@@ -8,6 +9,11 @@ import { VitePWA } from 'vite-plugin-pwa';
  */
 export default defineConfig({
   base: './',
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   plugins: [
     react(),
     VitePWA({
@@ -19,7 +25,7 @@ export default defineConfig({
         description: '简洁优雅的 iOS 风格移动端记账应用，纯前端、离线可用。',
         lang: 'zh-CN',
         theme_color: '#007AFF',
-        background_color: '#F2F2F7',
+        background_color: '#FFFFFF',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '.',
@@ -36,8 +42,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 预缓存所有构建产物，离线也能完整运行
+        // 预缓存所有构建产物，离线也能完整运行；iOS 启动图由系统按机型单独取用，不塞进 SW 预缓存
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['splash/**'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

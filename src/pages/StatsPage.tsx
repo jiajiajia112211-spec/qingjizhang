@@ -396,6 +396,10 @@ export function StatsPage() {
             </div>
           )}
         </div>
+
+        <p className="px-1 text-center text-[11px] leading-relaxed text-ios-tertiary">
+          公司垫付金额（含已报销到账）不计入收入、支出与预算
+        </p>
       </div>
     </Page>
   );

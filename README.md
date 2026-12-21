@@ -6,30 +6,44 @@
 
 一款简洁优雅的 **iOS 风格移动端记账 PWA**。纯前端实现、零后端、零付费 API，数据完全保存在本机浏览器（localStorage），支持 **离线使用** 与 **添加到 iOS / Android 主屏幕**，体验接近原生 App。可一键部署到 GitHub Pages。
 
-| 首页（浅色） | 记一笔 | 明细 | 统计（深色） | 首页（深色） |
+| 报销 · 待报销 | 报销到账 | 首页 | 明细 | 设置 |
 | --- | --- | --- | --- | --- |
-| ![首页](docs/preview/home-light.png) | ![记一笔](docs/preview/add-light.png) | ![明细](docs/preview/transactions-light.png) | ![统计](docs/preview/stats-dark.png) | ![深色首页](docs/preview/home-dark.png) |
+| ![报销待报销](docs/preview-v1.2/04-reimburse-pending.png) | ![报销到账](docs/preview-v1.2/08-settle-sheet.png) | ![首页](docs/preview-v1.2/11-home.png) | ![明细](docs/preview-v1.2/12-transactions.png) | ![设置](docs/preview-v1.2/14-settings.png) |
 
-> 更多改版截图见 [`docs/preview/`](docs/preview/)，本次 UI 与交互改动说明见 [`UI优化说明-v1.1.md`](UI优化说明-v1.1.md)。
+> 当前版本 **v1.2.0**（新增「报销」Tab：公司垫付 + 报销到账）。功能说明见 [`报销垫付功能说明-v1.2.md`](报销垫付功能说明-v1.2.md)，v1.2 全部截图见 [`docs/preview-v1.2/`](docs/preview-v1.2/)，v1.1 UI 改版截图见 [`docs/preview/`](docs/preview/)，v1.1 改动说明见 [`UI优化说明-v1.1.md`](UI优化说明-v1.1.md)。
 
 ## ✨ 功能
 
 ### 首页
-- 品牌渐变月度概览卡：收入 / 支出 / 结余 / 总资产一屏掌握
+- 右上角齿轮进入设置（设置不再占底部 Tab）
+- 品牌渐变月度概览卡：收入 / 支出 / 结余 / 总资产一屏掌握（个人口径，不含公司垫付与报销到账）
 - 5 宫格快捷记账（餐饮 / 交通 / 购物 / 娱乐 / 转账），点按直接带入分类
+- 待报销入口条：有未报销的公司垫付时显示笔数与合计，点按直达「报销」页
 - 预算卡：百分比 + 进度条 + 剩余 / 超支 + 剩余天数
 - 账户横滑卡片（各账户实时余额 + 总资产）
-- 最近交易列表，点按编辑、左滑删除（可撤销），底部悬浮 **「+」** 快速记一笔
+- 最近交易列表，点按编辑、左滑删除（可撤销），底部悬浮 **「+」** 快速记一笔（仅显示个人收支）
+
+### 报销（v1.2 新增）
+- 底部 Tab 单开一栏「报销」：蓝色渐变待报销主卡（待报销合计、本月垫付、累计已到账）
+- 预置 3 个出差分类：**出差打车 / 出差住宿 / 出差高铁**；报销页汇总卡下方提供全宽 **「记一笔垫付」** 主按钮与三个分类快捷入口，点按直接带入「支出 + 公司垫付 + 对应分类」
+- 两种状态：**待报销 → 已到账**，不做报销单分组与部分到账
+- 标记到账：单笔快捷「到账」或长按进入多选批量到账；到账弹窗选择到账账户（默认银行卡）、到账日期（今天 / 昨天 / 自定义）
+- 到账后合计金额加回到所选账户余额，不计入个人收入；**待报销 / 已到账**分段视图切换
+- 撤销到账：Toast 一键撤销、已到账详情里「撤销到账」（二次确认）、多选批量撤销；记录回到待报销并扣回账户余额
+- 已到账记录只读，金额 / 账户 / 日期不可直接修改，需先撤销到账；待报销记录可左滑编辑 / 删除，关闭「公司垫付」开关即转为个人支出
+- 公司垫付（待报销 + 已到账）不计入首页本月收支、明细、统计、预算；账户余额仍如实反映垫付扣款与到账回款
 
 ### 记一笔
 - **支出 / 收入 / 转账** 三种模式（分段控件切换）
+- 支出模式新增 **「公司垫付」开关**（不计入个人收支；切换为收入 / 转账自动关闭；连续记账沿用当前开关与分类）
 - iOS 计算器风格数字键盘：支持 **加减运算、小数点、删除**，桌面端可直接用实体键盘输入
-- 分类九宫格：餐饮、交通、购物、居住、娱乐、医疗、教育、通讯 / 工资、奖金、投资、兼职等
+- 分类九宫格：餐饮、交通、出差打车、出差住宿、出差高铁、购物、居住、娱乐、医疗、教育、通讯 / 工资、奖金、投资、兼职等
 - **账户选择**：所有收支都可指定账户（不再固定第一个账户），转账支持转出 / 转入
 - 日期快捷「今天 / 昨天 / 自定义」、备注、标签
-- 保存后自动更新账户余额与统计，触发预算超支时弹出 **橙色预警 Toast**，可「再记一笔」连续记账
+- 保存后自动更新账户余额与统计，触发预算超支时弹出 **橙色预警 Toast**，可「再记一笔」连续记账（公司垫付不触发预算预警）
 
 ### 明细
+- 仅展示个人收支（公司垫付与报销到账单独在「报销」页管理）
 - 按日分组，组头显示当日收支小计，日期头滚动吸顶
 - 三列收支汇总（收入 / 支出 / 结余）
 - 关键词搜索（备注 / 标签 / 分类 / 账户）
@@ -42,6 +56,7 @@
 - 月度收支趋势（近 6 / 12 个月面积图切换）
 - 支出 / 收入分类占比环形图（中心显示合计），分类排行可点按跳转对应明细
 - 月度对比：收入 / 支出增减 + Top 5 分类环比
+- 统计口径：公司垫付金额（含已报销到账）不计入收入、支出与预算，页底有口径说明
 
 ### 预算
 - 月度总预算：环形进度、剩余可用、日均可用
@@ -50,27 +65,35 @@
 
 ### 账户
 - 账户列表与实时余额、净资产合计
-- 新增 / 编辑 / 删除账户（删除会级联删除相关交易，需确认；至少保留一个账户）
-- 转账入口（转出 / 转入不能为同一账户）
+- 新增 / 编辑 / 删除账户（删除会级联删除相关交易，需确认；至少保留一个账户；若被删除账户是某笔已到账垫付的「到账账户」，该笔垫付自动回到待报销）
 
 ### 设置
-- 外观：浅色 / 深色 / 跟随系统
-- 货币单位（¥ $ € £ ￥）
-- 数据导出 JSON 备份 / CSV 明细（带 BOM，Excel 中文不乱码）
-- 导入 JSON 备份（整体覆盖，需确认）
-- 清空全部数据（危险操作二次确认）
-- 关于页
+- 从首页右上角齿轮进入（二级页，带返回按钮）
+- **外观**：像素日夜开关（`PixelToggle`）铺满卡片内宽，顶部显示当前「日间 / 夜间」并随主题实时变化；支持轻点、键盘 Space / Enter、横向拖动与触屏，切换时像素散开重组、光带绕行玻璃外沿，带轻响（真实点击才发声）
+- **跟随系统**：独立分组开关。开启后随 iOS 系统浅色 / 深色自动联动；关闭时落在当前生效的浅色或深色，避免画面跳变；手动操作像素开关会写入显式主题并自动关闭跟随系统
+- **通用**：货币单位（¥ $ € £ ￥）
+- **记账工具**：垫付与报销（显示待报销 / 已到账笔数）、账户管理（显示账户数）、预算设置（显示设置状态）
+- **数据与备份**：交易 / 账户 / 垫付统计条 + 导出 JSON 备份（v2，包含 `advance` 垫付信息）+ 导出 CSV 明细（12 列，带 BOM，Excel 中文不乱码）+ 导入 JSON 备份（整体覆盖，需确认；兼容 v1.1 旧备份并自动补齐 3 个出差分类、规范化垫付字段）
+- **危险操作**：清空全部数据独立分组（不与导出 / 导入混排，二次确认）
+- **关于**：关于轻记账（v1.2.0）+ 本机存储提示
+
+### 像素日夜开关（PixelToggle）
+- 从零实现的独立组件，四个核心文件：`PixelToggle.tsx`（React 入口）、`PixelToggleEngine.js`（框架无关交互与渲染核心）、`motion-runtime.ts`（实例生命周期）、`PixelToggleEngine.d.ts`（类型声明），位于 `src/components/ui/PixelToggle/`
+- 夜 / 日为暖白像素月亮与深灰像素太阳，131 个粒子在切换时四散重组；WebGL2 绘制磨砂玻璃轨道、折射与光晕，WebGL2 不可用或上下文丢失时自动切到 Canvas 2D 回退
+- 设置页使用 `height={480}` 适配卡片宽度（约 350×233px，保持 4:3 等比缩放）；默认 `height={540}`（720×540 场景）
+- 完整组件交付包（四文件 + 六框架入口 React / Vue / Svelte / Solid / Preact / Vanilla + 安装运行说明）见 [`docs/pixel-toggle/`](docs/pixel-toggle/README.md)
 
 ### PWA
 - `vite-plugin-pwa` 预缓存全部静态资源，**离线可完整使用**
 - 自动 Service Worker 更新
 - Manifest：应用名、主题色 #007AFF、图标（192 / 512 / maskable）
-- `apple-touch-icon`、`viewport-fit=cover`、`safe-area-inset` 全面屏适配
+- `apple-touch-icon`、`viewport-fit=cover`、全屏 Canvas 点阵启动图 + 24 张 iOS 启动图
+- **iPhone 16 Pro 安全区适配**（402×874，灵动岛 62px / Home Indicator 34px）：统一使用 `--safe-top` / `--safe-bottom` 变量，顶栏与大标题避开灵动岛，底部悬浮导航、多选操作条、数字键盘和全部弹窗按钮避开 Home Indicator
 - iOS「添加到主屏幕」后全屏独立运行
 
 ## 🛠 技术栈
 
-React 18 · TypeScript · Vite · Tailwind CSS · Zustand（persist 持久化）· React Router（HashRouter）· Recharts · Framer Motion · date-fns · lucide-react · vite-plugin-pwa
+React 19 · TypeScript · Vite · Tailwind CSS 3 · Zustand（persist 持久化）· React Router（HashRouter）· Recharts · Framer Motion · date-fns · lucide-react · vite-plugin-pwa · Liquid Glass（`@ui-sdk/core` / `@ui-sdk/react` + 上游 MIT `GlassButton`）
 
 ## 🚀 本地运行
 
@@ -95,7 +118,7 @@ npm run icons      # 重新生成 PWA 图标（仅修改 icons 时需要）
 cd qing-ledger
 git init
 git add .
-git commit -m "feat: 轻记账 v1.1.0"
+git commit -m "feat: 轻记账 v1.2.0（新增报销 / 公司垫付）"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/qing-ledger.git
 git push -u origin main
@@ -126,23 +149,26 @@ qing-ledger/
 │   │   └── icons.tsx              # 图标 key -> lucide 组件映射
 │   ├── utils/
 │   │   ├── format.ts              # 金额格式化 + 数字键盘表达式求值
-│   │   ├── balance.ts             # 账户余额实时推导
-│   │   ├── tx.ts                  # 分组 / 月度统计 / 筛选
-│   │   ├── budget.ts              # 预算状态与超支预警
-│   │   ├── backup.ts              # JSON / CSV 导入导出
+│   │   ├── balance.ts             # 账户余额实时推导（含报销到账回款）
+│   │   ├── advance.ts             # 垫付识别 / 规范化 / 汇总 / 分组
+│   │   ├── tx.ts                  # 分组 / 月度统计 / 筛选（排除垫付）
+│   │   ├── budget.ts              # 预算状态与超支预警（排除垫付）
+│   │   ├── backup.ts              # JSON v2 / CSV 12 列导入导出
 │   │   └── id.ts                  # 短 ID 生成
 │   ├── store/
 │   │   ├── useStore.ts            # 核心数据（persist 到 localStorage）
 │   │   └── useUIStore.ts          # 会话级 UI 状态（弹窗 / Toast）
 │   ├── hooks/                     # useTheme / useIsDark / useLongPress
 │   ├── components/
-│   │   ├── layout/                # Page（毛玻璃导航 + 大标题）、TabBar（含悬浮 +）
-│   │   ├── ui/                    # Sheet / Toast / Confirm / Segmented / SwipeableRow /
-│   │   │                          # ProgressRing / ProgressBar / EmptyState / Switch
-│   │   └── tx/                    # AddTransactionSheet / Numpad / CategoryGrid /
-│   │                              # TransactionRow / TransactionList / FilterSheet /
-│   │                              # AccountSelectSheet / AmountSheet
-│   └── pages/                     # Home / Transactions / Stats / Budget / Accounts / Settings / About
+│   │   ├── layout/                # Page（毛玻璃导航 + 大标题）、TabBar（首页/明细/＋/报销/统计）
+│   │   ├── ui/                    # Sheet（Portal 到 body）/ Toast / Confirm / Segmented /
+│   │   │                          # SwipeableRow / ProgressRing / ProgressBar / EmptyState / Switch
+│   │   │                          # PixelToggle/（PixelToggle.tsx · PixelToggleEngine.js · motion-runtime.ts · PixelToggleEngine.d.ts）
+│   │   ├── tx/                    # AddTransactionSheet / Numpad / CategoryGrid /
+│   │   │                          # TransactionRow / TransactionList / FilterSheet /
+│   │   │                          # AccountSelectSheet / AmountSheet
+│   │   └── reimburse/             # AdvanceRow / SettleSheet / AdvanceDetailSheet
+│   └── pages/                     # Home / Transactions / Reimburse / Stats / Budget / Accounts / Settings / About
 ├── index.html                     # PWA meta、safe-area、主题色
 ├── vite.config.ts                 # base './' + vite-plugin-pwa
 ├── tailwind.config.ts             # iOS 设计系统色板 / 圆角
@@ -156,16 +182,23 @@ qing-ledger/
 - 浅色：背景 `#F2F2F7` / 卡片 `#FFFFFF`；深色：背景 `#000000` / 卡片 `#1C1C1E`
 - 分割线 `rgba(60,60,67,0.29)`（深色 `rgba(84,84,88,0.65)`）
 - 圆角：卡片 18px · 按钮 12px · 弹窗 24px；阴影分 card / float / hero 三档
-- 导航栏 44px 毛玻璃 + 32px 大标题随滚动收缩；Tab Bar 52px + 底部安全区
+- 导航栏 44px 毛玻璃 + 32px 大标题随滚动收缩；底部为 62px 悬浮液态玻璃胶囊导航（四段 GlassTabs + 居中「+」）
+- 居中「+」采用上游 `bilalgursen/liquid-glass` 的 `GlassButton`（MIT，WebGL2 液态玻璃）：tinted 蓝玻璃、悬停膨胀、按压生长、按住拖拽拉伸回弹；不支持 WebGL2 时回退为纯色圆按钮
+- 底部导航选中态为可点击 / 横向拖拽的液态玻璃透镜：滑动时放大并轻微弯折经过的图标与文字，路由切换 / 键盘操作仍由真实链接承载
 - 最大宽度 430px，桌面端居中模拟手机预览
 - Spring 动画、按钮按压缩放、触控区域 ≥ 44px、支持 `prefers-reduced-motion`
 
 ## 💡 实现说明
 
-- **余额不落库**：账户余额由 `初始余额 + 全部流水` 实时推导（`utils/balance.ts`），增删改交易永不失同步
-- **弹窗不依赖 AnimatePresence**：底部弹窗 / 确认框 / Toast 采用「延迟卸载」确定性方案，避免退场动画不解析导致透明遮罩挡住页面
+- **余额不落库**：账户余额由 `初始余额 + 全部流水` 实时推导（`utils/balance.ts`），增删改交易永不失同步；报销到账的垫付在流水处理完成后把金额加回到 `receiveAccountId` 账户
+- **垫付模型**：垫付 = 支出交易上的可选 `advance` 字段（`{ status: 'pending' | 'reimbursed', receivedAt?, receiveAccountId?, batchId? }`），普通个人支出不带该字段；待报销 → 已到账，不设中间状态，不做部分到账
+- **弹窗不依赖 AnimatePresence**：底部弹窗 / 确认框 / Toast 采用「延迟卸载」确定性方案，避免退场动画不解析导致透明遮罩挡住页面；Sheet 通过 Portal 挂到 body，避免被导航栏层级遮挡
+- **液态玻璃底部切换**：`components/ui/GlassTabs.tsx` 用 rAF 弹簧驱动透镜位置；底层图标/文字在透镜区域用 CSS mask 镂空，透镜内渲染同一套内容的放大折射副本，随滑动速度横向拉伸，避免重影并保留真实 `<Link>` 的点击与键盘可访问性
+- **启动加载界面与首屏优化**：`index.html` 内联全屏双焦点呼吸点阵加载画面（Canvas 2D 按 DPR 绘制，18px 步长 12px 圆点铺满整个视口，随屏幕宽高动态生成，焦点移动范围与影响半径随屏幕放大；标题居中浮在点阵上并带底色光晕，约 3 秒后淡出；深色模式同结构适配、`prefers-reduced-motion` 保留静态首帧、离屏暂停计时），先于 React 主包绘制，覆盖 iOS 主屏幕 App 启动到挂载之间的空白；`public/splash/` 提供 12 种 iPhone 尺寸的浅/深色全屏点阵 `apple-touch-startup-image` 启动图。首屏主包拆分出 `GlassButton`（WebGL 引擎）与二级页面 / 记一笔面板，在启动画面期间空闲预取；Service Worker 延后到启动画面淡出后注册；首屏前先读取本地主题，避免深色模式闪白
+- **居中「+」GlassButton**：上游 `components/liquid-glass/`（`glass-button.tsx`、`glass-layer.tsx`、`engine.ts`、`dom-snapshot.ts`、`LICENSE`）由 registry 原样引入，通过 `@/components/liquid-glass` 导出 `GlassButton`；需要 React 19（`GlassLayer` 使用 `<style href precedence>`）。`material="tinted"` 取宿主 `bg-[#0066FF]` 绘制蓝玻璃，自绘高光/折射/按压弹簧与 `--glass-bend`，并自动接管拖拽回弹
 - **导出 CSV 带 BOM**：Excel 直接打开中文不乱码
 - **数字键盘表达式**：支持 `12.5+3-1` 形式，保存时求值，两位小数封顶
+- **PixelToggle 渲染与生命周期**：`PixelToggleEngine.js` 用单个 WebGL2 不透明全屏着色器绘制背景椭圆渐变、轨道 / 玻璃圆角矩形 SDF、折射采样、磨砂与像素粒子，光带由独立物理状态机驱动（点击 900ms ease-out cubic 逆时针绕行、拖动即时跟随）；256×256 Alpha 遮罩承载月亮 / 太阳像素。Canvas 2D 回退在 WebGL2 不可用或 `webglcontextlost` 时接管并在恢复后切回。`motion-runtime.ts` 负责可访问性（`role="switch"` / `aria-checked` / 键盘 / 焦点环）、指针捕获与触摸、惰性 Web Audio、`ResizeObserver`、静止停 RAF、页面隐藏落位、多实例与卸载清理；React / Vue / Svelte / Solid / Preact / Vanilla 入口共享同一核心
 
 ## 📄 License
 

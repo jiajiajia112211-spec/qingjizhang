@@ -1,6 +1,11 @@
 import { format } from 'date-fns';
 import type { AppBackup, Account, Category, Settings, Transaction, Budget } from '../types';
-import { DEFAULT_ACCOUNTS, DEFAULT_CATEGORIES } from '../constants/categories';
+import {
+  DEFAULT_ACCOUNTS,
+  DEFAULT_CATEGORIES,
+  mergeDefaultCategories,
+} from '../constants/categories';
+import { isAdvanceTx, normalizeAdvance } from './advance';
 
 /** 触发浏览器下载 */
 function download(filename: string, content: string, mime: string): void {
@@ -17,11 +22,11 @@ function download(filename: string, content: string, mime: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** 导出完整备份 JSON */
+/** 导出完整备份 JSON（v2 起交易带可选的 advance 垫付信息） */
 export function exportJSON(data: Omit<AppBackup, 'app' | 'version' | 'exportedAt'>): void {
   const backup: AppBackup = {
     app: 'qing-ledger',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     ...data,
   };
@@ -32,7 +37,7 @@ export function exportJSON(data: Omit<AppBackup, 'app' | 'version' | 'exportedAt
   );
 }
 
-const CSV_HEADER = '日期,类型,分类,账户,转入账户,金额,备注,标签';
+const CSV_HEADER = '日期,类型,分类,账户,转入账户,金额,备注,标签,资金性质,报销状态,到账日期,到账账户';
 const TX_TYPE_LABEL: Record<Transaction['type'], string> = {
   expense: '支出',
   income: '收入',
@@ -45,7 +50,7 @@ function csvCell(v: string | number): string {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** 导出 CSV（带 BOM，Excel 打开中文不乱码） */
+/** 导出 CSV（带 BOM，Excel 打开中文不乱码），包含垫付与到账信息 */
 export function exportCSV(
   txns: Transaction[],
   categories: Category[],
@@ -53,8 +58,15 @@ export function exportCSV(
 ): void {
   const catName = new Map(categories.map((c) => [c.id, c.name]));
   const accName = new Map(accounts.map((a) => [a.id, a.name]));
-  const lines = txns.map((t) =>
-    [
+  const lines = txns.map((t) => {
+    const advance = isAdvanceTx(t) ? t.advance : undefined;
+    const fundLabel = advance ? '公司垫付' : '个人';
+    const statusLabel = advance
+      ? advance.status === 'reimbursed'
+        ? '已到账'
+        : '待报销'
+      : '—';
+    return [
       t.date,
       TX_TYPE_LABEL[t.type],
       t.categoryId ? (catName.get(t.categoryId) ?? '') : '',
@@ -63,10 +75,14 @@ export function exportCSV(
       t.amount,
       t.note,
       t.tags.join(' '),
+      fundLabel,
+      statusLabel,
+      advance?.receivedAt ?? '',
+      advance?.receiveAccountId ? (accName.get(advance.receiveAccountId) ?? '') : '',
     ]
       .map(csvCell)
-      .join(','),
-  );
+      .join(',');
+  });
   download(
     `轻记账明细-${format(new Date(), 'yyyy-MM-dd')}.csv`,
     '\uFEFF' + [CSV_HEADER, ...lines].join('\n'),
@@ -110,12 +126,13 @@ export function parseBackup(text: string): AppBackup {
     app: 'qing-ledger',
     version: b.version ?? 1,
     exportedAt: b.exportedAt ?? '',
-    transactions: b.transactions,
+    // 规范化：旧备份（无 advance）按普通个人交易处理；脏数据兜底
+    transactions: b.transactions.map((t) => normalizeAdvance(t)),
     accounts:
       Array.isArray(b.accounts) && b.accounts.length > 0 ? b.accounts : DEFAULT_ACCOUNTS,
     categories:
       Array.isArray(b.categories) && b.categories.length > 0
-        ? b.categories
+        ? mergeDefaultCategories(b.categories)
         : DEFAULT_CATEGORIES,
     budget,
     settings,

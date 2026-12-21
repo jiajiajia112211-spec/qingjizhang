@@ -1,9 +1,10 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { format, subDays } from 'date-fns';
-import { Calendar, ChevronRight, Tag, Trash2, Wallet, X } from 'lucide-react';
+import { Briefcase, Calendar, ChevronRight, Tag, Trash2, Wallet, X } from 'lucide-react';
 import { Sheet } from '../ui/Sheet';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { Switch } from '../ui/Switch';
 import { CategoryGrid } from './CategoryGrid';
 import { AccountSelectSheet } from './AccountSelectSheet';
 import { Numpad } from './Numpad';
@@ -11,6 +12,7 @@ import { useStore } from '../../store/useStore';
 import { useUIStore, type AddSheetState } from '../../store/useUIStore';
 import { evalExpr, formatExpression, formatMoney, pressKey } from '../../utils/format';
 import { budgetWarning } from '../../utils/budget';
+import { TRIP_CATEGORY_IDS } from '../../utils/advance';
 import { CategoryIcon } from '../../constants/icons';
 import type { TxType } from '../../types';
 
@@ -33,6 +35,8 @@ interface FormState {
   accountId: string;
   toAccountId: string;
   date: string;
+  /** 支出模式下是否记为「公司垫付」 */
+  advance: boolean;
 }
 
 function makeForm(sheet: AddSheetState): FormState {
@@ -47,18 +51,23 @@ function makeForm(sheet: AddSheetState): FormState {
         accountId: e.accountId,
         toAccountId: e.toAccountId ?? accts[1]?.id ?? accts[0]?.id ?? '',
         date: e.date,
+        advance: !!e.advance,
       };
     }
   }
   const presetCat = sheet.presetCategoryId
     ? st.categories.find((c) => c.id === sheet.presetCategoryId)
     : undefined;
+  const presetType = presetCat?.type ?? sheet.presetType ?? 'expense';
+  const presetAdvance = presetType === 'expense' && !!sheet.presetAdvance;
   return {
-    type: presetCat?.type ?? sheet.presetType ?? 'expense',
-    categoryId: presetCat?.id ?? 'food',
+    type: presetType,
+    categoryId:
+      presetCat?.id ?? (presetAdvance ? TRIP_CATEGORY_IDS[0] : 'food'),
     accountId: accts[0]?.id ?? '',
     toAccountId: accts[1]?.id ?? accts[0]?.id ?? '',
     date: format(new Date(), 'yyyy-MM-dd'),
+    advance: presetAdvance,
   };
 }
 
@@ -279,6 +288,8 @@ export function AddTransactionSheet() {
     setForm((f) => ({
       ...f,
       type: v,
+      // 公司垫付只适用于支出，切换到收入 / 转账时自动关闭
+      advance: v === 'expense' ? f.advance : false,
       categoryId:
         v === 'transfer'
           ? f.categoryId
@@ -304,11 +315,18 @@ export function AddTransactionSheet() {
       showToast('转出与转入不能是同一账户', { type: 'warn' });
       return;
     }
+    // 已到账的垫付不允许在记账面板里直接改动
+    if (editing?.advance?.status === 'reimbursed') {
+      showToast('已到账的垫付请先撤销到账后再修改', { type: 'warn' });
+      closeAdd();
+      return;
+    }
     const tags = (tagsRef.current?.value ?? '')
       .split(/[,，\s]+/)
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const isAdvance = form.type === 'expense' && form.advance;
     const base = {
       type: form.type,
       amount,
@@ -318,6 +336,8 @@ export function AddTransactionSheet() {
       date: form.date,
       note: (noteRef.current?.value ?? '').trim(),
       tags,
+      // 普通个人支出不带 advance；编辑时关闭开关会清空垫付标记
+      advance: isAdvance ? { status: 'pending' as const } : undefined,
     };
 
     const s = useStore.getState();
@@ -327,14 +347,19 @@ export function AddTransactionSheet() {
       /* 忽略 */
     }
     if (editing) {
+      const wasAdvance = !!editing.advance;
       s.updateTransaction(editing.id, base);
-      showToast('已更新');
+      if (wasAdvance && !isAdvance) showToast('已转为个人支出');
+      else if (!wasAdvance && isAdvance) showToast('已记入待报销');
+      else showToast('已更新');
     } else {
       s.addTransaction(base);
-      // 保存后检测预算：优先分类超支，其次总预算
-      const warn = budgetWarning(useStore.getState().transactions, s.budget, base, s.categories);
-      // 连续记账：Toast 上提供「再记一笔」，沿用当前类型与分类
-      showToast(warn ? `已保存，${warn}` : '已保存', {
+      // 保存后检测预算：公司垫付不占用个人预算，不触发提醒
+      const warn = isAdvance
+        ? null
+        : budgetWarning(useStore.getState().transactions, s.budget, base, s.categories);
+      // 连续记账：Toast 上提供「再记一笔」，沿用当前类型、分类与垫付开关
+      showToast(warn ? `已保存，${warn}` : isAdvance ? '已记入待报销' : '已保存', {
         type: warn ? 'warn' : 'success',
         action: {
           label: '再记一笔',
@@ -342,6 +367,7 @@ export function AddTransactionSheet() {
             openAdd({
               presetType: form.type,
               categoryId: form.type === 'transfer' ? undefined : form.categoryId,
+              presetAdvance: form.type === 'expense' ? form.advance : false,
             }),
         },
       });
@@ -376,7 +402,7 @@ export function AddTransactionSheet() {
         open={open}
         onClose={closeAdd}
         keepMounted={warm}
-        className="flex max-h-[92vh] flex-col"
+        className="flex max-h-[var(--sheet-max-h)] flex-col"
       >
         {/* 头部：类型切换 + 关闭 */}
         <div className="flex items-center gap-3 px-4 pb-1">
@@ -441,6 +467,24 @@ export function AddTransactionSheet() {
                 </span>
                 <ChevronRight className="ml-1 h-4 w-4 shrink-0 text-ios-tertiary" />
               </button>
+            )}
+
+            {/* 公司垫付：仅支出显示，不计入个人支出 / 预算 */}
+            {form.type === 'expense' && (
+              <div className="flex items-center border-b-[0.5px] border-ios-separator px-4 py-2 dark:border-white/10">
+                <Briefcase className="h-[17px] w-[17px] shrink-0 text-ios-secondary" />
+                <span className="ml-2.5 text-[15px] text-ios-label dark:text-white">
+                  公司垫付
+                </span>
+                <span className="ml-2 text-[11px] text-ios-tertiary">不计入个人收支</span>
+                <span className="ml-auto">
+                  <Switch
+                    checked={form.advance}
+                    onChange={(v) => setForm((f) => ({ ...f, advance: v }))}
+                    disabled={editing?.advance?.status === 'reimbursed'}
+                  />
+                </span>
+              </div>
             )}
 
             <div className="flex items-center border-b-[0.5px] border-ios-separator px-4 py-2.5 dark:border-white/10">
@@ -522,7 +566,11 @@ export function AddTransactionSheet() {
               ? `${accName(form.accountId)} → ${accName(form.toAccountId)}`
               : accName(form.accountId)
           }
-          typeLabel={TYPE_LABEL[form.type]}
+          typeLabel={
+            form.type === 'expense' && form.advance
+              ? '支出 · 垫付'
+              : TYPE_LABEL[form.type]
+          }
           initialExpr={initialExprOf(addSheet)}
           resetKey={addSheet}
           saveLabel={editing ? '更新' : '保存'}
