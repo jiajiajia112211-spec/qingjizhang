@@ -42,9 +42,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 预缓存所有构建产物，离线也能完整运行；iOS 启动图由系统按机型单独取用，不塞进 SW 预缓存
+        // 预缓存所有构建产物，离线也能完整运行
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['splash/**'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

@@ -88,7 +88,7 @@
 - `vite-plugin-pwa` 预缓存全部静态资源，**离线可完整使用**
 - 自动 Service Worker 更新
 - Manifest：应用名、主题色 #007AFF、图标（192 / 512 / maskable）
-- `apple-touch-icon`、`viewport-fit=cover`、全屏 Canvas 点阵启动图 + 24 张 iOS 启动图
+- `apple-touch-icon`、`viewport-fit=cover`；打开后直接进入首页，无启动加载界面与 iOS 启动图
 - **iPhone 16 Pro 安全区适配**（402×874，灵动岛 62px / Home Indicator 34px）：统一使用 `--safe-top` / `--safe-bottom` 变量，顶栏与大标题避开灵动岛，底部悬浮导航、多选操作条、数字键盘和全部弹窗按钮避开 Home Indicator
 - iOS「添加到主屏幕」后全屏独立运行
 
@@ -192,7 +192,7 @@ qing-ledger/
   - 两种模式都由真实 `<a role="tab" aria-selected>` + roving `tabIndex` 承载路由、键盘方向键 / Home / End 与 `aria-selected`；未选文字 `#737373` / 深色 `#a3a3a3`，选中文字 `#171717` / 深色 `#ffffff`
 - 最大宽度 430px，桌面端居中模拟手机预览
 - Spring 动画、按钮按压缩放、触控区域 ≥ 44px、支持 `prefers-reduced-motion`
-- **移动端流畅度策略**：手机轻量导航零 WebGL、零 `backdrop-filter`；滚动后的顶栏与粘性日期头改为纯色不透明背景；关闭整页 `route-fade` / `content-rise` 动画，切 Tab 不再整页大图层重绘；Recharts 图表在触屏端直接渲染最终图形，不做 500ms 路径补间；液态玻璃引擎只在桌面端预取，手机端延后到启动界面淡出后再预取其余页面
+- **移动端流畅度策略**：手机轻量导航零 WebGL、零 `backdrop-filter`；滚动后的顶栏与粘性日期头改为纯色不透明背景；关闭整页 `route-fade` / `content-rise` 动画，切 Tab 不再整页大图层重绘；Recharts 图表在触屏端直接渲染最终图形，不做 500ms 路径补间；液态玻璃引擎只在桌面端预取，手机端仅预取其余页面
 
 ## 💡 实现说明
 
@@ -200,9 +200,9 @@ qing-ledger/
 - **垫付模型**：垫付 = 支出交易上的可选 `advance` 字段（`{ status: 'pending' | 'reimbursed', receivedAt?, receiveAccountId?, batchId? }`），普通个人支出不带该字段；待报销 → 已到账，不设中间状态，不做部分到账
 - **弹窗不依赖 AnimatePresence**：底部弹窗 / 确认框 / Toast 采用「延迟卸载」确定性方案，避免退场动画不解析导致透明遮罩挡住页面；Sheet 通过 Portal 挂到 body，避免被导航栏层级遮挡
 - **液态玻璃底部导航（上游实现）**：旧自定义 `src/components/ui/GlassTabs.tsx` 已移除；`src/components/liquid-glass/` 保留上游 MIT 文件与 `LICENSE`，其中 `glass-lens.tsx`（WebGL2 液态透镜）、`glass-tabs.tsx`（官方 `GlassTabs` 分段控件）按 `liquidglass.onemorethink.dev/r/tabs.json` 最新 registry 原样复制，`index.ts` 导出 `GlassButton` / `GlassLens` / `GlassTabs`；本地使用自定义 `<a role="tab">` 标记以保留路由与居中「+」空格（官方 "Your own markup" 用法），轨道样式为 `index.css` 中的 `.nav-glass-track` / `.nav-glass-highlight` / `.nav-glass-tab`，`data-glass-moving` 期间隐藏静态高亮、由透镜接管。手机端 `TabBar` 改走 `.nav-speed-pill` / `.tab-plus-css` 纯 CSS 轻量模式，`useCoarsePointer` 判断主指针类型，桌面访问仍保留完整上游液态透镜
-- **启动加载界面与首屏优化**：`index.html` 内联全屏双焦点呼吸点阵加载画面（Canvas 2D 按 DPR 绘制，3x 屏上限 2x，18px 步长 12px 圆点铺满整个视口，随屏幕宽高动态生成，焦点移动范围与影响半径随屏幕放大；标题居中浮在点阵上并带底色光晕，约 3 秒后淡出；深色模式同结构适配、`prefers-reduced-motion` 保留静态首帧、离屏暂停计时），先于 React 主包绘制，覆盖 iOS 主屏幕 App 启动到挂载之间的空白；`public/splash/` 提供 12 种 iPhone 尺寸的浅/深色全屏点阵 `apple-touch-startup-image` 启动图。首屏主包拆分出 `GlassButton`（WebGL 引擎）与二级页面 / 记一笔面板：桌面端在启动画面期间空闲预取；手机端跳过液态玻璃引擎，并把其余页面预取延后到启动界面淡出后（约 3.2s）再执行，避免首屏点阵动画被大 chunk 解析抢帧；Service Worker 延后到启动画面淡出后注册；首屏前先读取本地主题，避免深色模式闪白
+- **直接启动与首屏优化**：已移除全屏点阵启动加载界面、内联启动脚本与 iOS `apple-touch-startup-image` 启动图，打开应用直接渲染首页；`index.html` 仅保留首屏主题读取与页面底色，避免深色模式闪白。首屏主包拆分出 `GlassButton`（WebGL 引擎）与二级页面 / 记一笔面板：首屏挂载后按空闲时间预取（手机端跳过液态玻璃引擎）；Service Worker 在首屏挂载后立即注册，不阻塞渲染
 - **居中「+」GlassButton**：上游 `components/liquid-glass/`（`glass-button.tsx`、`glass-lens.tsx`、`glass-tabs.tsx`、`glass-layer.tsx`、`engine.ts`、`dom-snapshot.ts`、`LICENSE`）由 registry 原样引入，通过 `@/components/liquid-glass` 导出 `GlassButton` / `GlassLens` / `GlassTabs`；需要 React 19（`GlassLayer` 使用 `<style href precedence>`）与 `@ui-sdk/core@0.1.0-beta.13` / `@ui-sdk/react@0.1.0-beta.13`。`material="tinted"` 取宿主 `bg-[#0066FF]` 绘制蓝玻璃，自绘高光/折射/按压弹簧与 `--glass-bend`，并自动接管拖拽回弹
-- **移动端性能优化**：手机端 `TabBar` 不挂载 `GlassLens` / `GlassButton`（实测不请求 `glass-*` chunk），底栏 / 顶栏 / 粘性日期头 / 主卡装饰 / Toast / 确认弹窗全部移除 `backdrop-filter`；桌面端 `TabBar` 的 `<nav>` 标记 `data-glass-skip`，GlassLens 做环境反射快照时跳过整条底栏（含 GlassButton 的 WebGL 画布），减少切 Tab 首帧的 DOM 截图与纹理上传开销；`PixelToggle` 与启动点阵画布在 3x 屏上把 DPR 上限设为 2（片元着色 / Canvas 像素量约降 2.25 倍，像素风格无明显损失）；全屏预览外圈阴影在手机端关闭
+- **移动端性能优化**：手机端 `TabBar` 不挂载 `GlassLens` / `GlassButton`（实测不请求 `glass-*` chunk），底栏 / 顶栏 / 粘性日期头 / 主卡装饰 / Toast / 确认弹窗全部移除 `backdrop-filter`；桌面端 `TabBar` 的 `<nav>` 标记 `data-glass-skip`，GlassLens 做环境反射快照时跳过整条底栏（含 GlassButton 的 WebGL 画布），减少切 Tab 首帧的 DOM 截图与纹理上传开销；`PixelToggle` 在 3x 屏上把 DPR 上限设为 2（片元着色像素量约降 2.25 倍，像素风格无明显损失）；全屏预览外圈阴影在手机端关闭
 - **导出 CSV 带 BOM**：Excel 直接打开中文不乱码
 - **数字键盘表达式**：支持 `12.5+3-1` 形式，保存时求值，两位小数封顶
 - **PixelToggle 渲染与生命周期**：`PixelToggleEngine.js` 用单个 WebGL2 不透明全屏着色器绘制背景椭圆渐变、轨道 / 玻璃圆角矩形 SDF、折射采样、磨砂与像素粒子，光带由独立物理状态机驱动（点击 900ms ease-out cubic 逆时针绕行、拖动即时跟随）；256×256 Alpha 遮罩承载月亮 / 太阳像素。Canvas 2D 回退在 WebGL2 不可用或 `webglcontextlost` 时接管并在恢复后切回。`motion-runtime.ts` 负责可访问性（`role="switch"` / `aria-checked` / 键盘 / 焦点环）、指针捕获与触摸、惰性 Web Audio、`ResizeObserver`、静止停 RAF、页面隐藏落位、多实例与卸载清理；React / Vue / Svelte / Solid / Preact / Vanilla 入口共享同一核心

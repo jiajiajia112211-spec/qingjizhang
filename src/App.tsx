@@ -6,7 +6,7 @@ import { useTheme } from './hooks/useTheme';
 import { HomePage } from './pages/HomePage';
 
 // 首屏只保留首页；其余页面按路由懒加载，减小主包体积、缩短启动解析时间。
-// 启动加载界面展示期间会空闲预取，进入应用后切换页面不再等待。
+// 首屏挂载后的空闲时间会预取，进入应用后切换页面不再等待。
 const TransactionsPage = lazy(() =>
   import('./pages/TransactionsPage').then((m) => ({ default: m.TransactionsPage })),
 );
@@ -44,14 +44,8 @@ export default function App() {
   const location = useLocation();
   const isTabPage = TAB_PATHS.includes(location.pathname);
 
-  // 通知内联启动界面：React 首屏已经挂载，可以淡出
-  useEffect(() => {
-    window.__APP_READY__ = true;
-    window.dispatchEvent(new Event('app-ready'));
-  }, []);
-
-  // 启动界面停留的约 3 秒内空闲预取其余页面与记账面板，首屏主包更小、后续切换仍然秒开。
-  // 手机端「轻量导航」不加载液态玻璃引擎；预取延后到启动界面淡出后再执行，避免首屏点阵动画被大 chunk 解析抢帧。
+  // 首屏挂载后的空闲时间预取其余页面与记账面板，首屏主包更小、后续切换仍然秒开。
+  // 手机端「轻量导航」不加载液态玻璃引擎，因此跳过对应 chunk。
   useEffect(() => {
     let idleId = 0;
     let timerId = 0;
@@ -73,20 +67,10 @@ export default function App() {
       if (!coarse) void import('@/components/liquid-glass');
     };
     const win = window as IdleWindow;
-    const scheduleIdle = () => {
-      if (cancelled) return;
-      timerId = 0;
-      if (typeof win.requestIdleCallback === 'function') {
-        idleId = win.requestIdleCallback(prefetch, { timeout: coarse ? 1200 : 900 });
-      } else {
-        timerId = window.setTimeout(prefetch, coarse ? 400 : 260);
-      }
-    };
-    if (coarse) {
-      // 启动界面约 3s + 淡出 0.46s，之后再空闲预取
-      timerId = window.setTimeout(scheduleIdle, 3200);
+    if (typeof win.requestIdleCallback === 'function') {
+      idleId = win.requestIdleCallback(prefetch, { timeout: coarse ? 1500 : 900 });
     } else {
-      scheduleIdle();
+      timerId = window.setTimeout(prefetch, coarse ? 600 : 260);
     }
     return () => {
       cancelled = true;
